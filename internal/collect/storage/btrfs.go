@@ -31,21 +31,33 @@ func (a BtrfsAlloc) UsedPct() float64 {
 	return 100 * float64(a.Used) / float64(a.Total)
 }
 
+// RawRatio is DiskTotal/Total: 1 for single, 2 for dup/raid1, 0 if unknown.
+func (a BtrfsAlloc) RawRatio() float64 {
+	if a.Total == 0 || a.DiskTotal == 0 {
+		return 0
+	}
+	return float64(a.DiskTotal) / float64(a.Total)
+}
+
 // BtrfsFS is one mounted btrfs filesystem.
 type BtrfsFS struct {
-	UUID        string
-	Label       string
-	Devices     []string
-	DeviceSize  uint64 // sum of member device sizes
-	Allocs      []BtrfsAlloc
-	Unallocated uint64 // DeviceSize minus raw allocation, 0 if unknown
+	UUID         string
+	Label        string
+	Devices      []string
+	DeviceLabels []string // display names parallel to Devices ("nvme0n1p3 (LUKS)" for dm-0)
+	DeviceSize   uint64   // sum of member device sizes
+	Allocs       []BtrfsAlloc
+	Unallocated  uint64 // DeviceSize minus raw allocation, 0 if unknown
+	Used         uint64 // logical bytes used across all block-group types
+	FreeEst      uint64 // free space in data chunks plus unallocated space usable for data
 }
 
 var btrfsProfiles = []string{"single", "dup", "raid0", "raid1", "raid1c3", "raid1c4", "raid10", "raid5", "raid6"}
 
 // ReadBtrfs reads every filesystem under root (/sys/fs/btrfs). Missing root
-// means no btrfs.
-func ReadBtrfs(root string) ([]BtrfsFS, error) {
+// means no btrfs. sysBlock (/sys/block) resolves device-mapper members to the
+// disk underneath.
+func ReadBtrfs(root, sysBlock string) ([]BtrfsFS, error) {
 	ents, err := os.ReadDir(root)
 	if err != nil {
 		if os.IsNotExist(err) {
@@ -63,6 +75,7 @@ func ReadBtrfs(root string) ([]BtrfsFS, error) {
 		if devs, err := os.ReadDir(filepath.Join(dir, "devices")); err == nil {
 			for _, d := range devs {
 				fs.Devices = append(fs.Devices, d.Name())
+				fs.DeviceLabels = append(fs.DeviceLabels, deviceLabel(sysBlock, d.Name()))
 				if n, ok := readUint(filepath.Join(dir, "devices", d.Name(), "size")); ok {
 					fs.DeviceSize += n * 512
 				}
@@ -85,11 +98,13 @@ func ReadBtrfs(root string) ([]BtrfsFS, error) {
 				}
 			}
 			raw += a.DiskTotal
+			fs.Used += a.Used
 			fs.Allocs = append(fs.Allocs, a)
 		}
 		if fs.DeviceSize > raw && raw > 0 {
 			fs.Unallocated = fs.DeviceSize - raw
 		}
+		fs.FreeEst = freeEstimate(fs)
 		out = append(out, fs)
 	}
 	sort.Slice(out, func(i, j int) bool {
@@ -99,6 +114,48 @@ func ReadBtrfs(root string) ([]BtrfsFS, error) {
 		return out[i].UUID < out[j].UUID
 	})
 	return out, nil
+}
+
+// freeEstimate is roughly what df reports as available: the unused part of
+// the data chunks plus unallocated space, divided by the data profile's copy
+// count.
+func freeEstimate(fs BtrfsFS) uint64 {
+	for _, a := range fs.Allocs {
+		if a.Type != "data" {
+			continue
+		}
+		var free uint64
+		if a.Total > a.Used {
+			free = a.Total - a.Used
+		}
+		ratio := a.RawRatio()
+		if ratio < 1 {
+			ratio = 1
+		}
+		return free + uint64(float64(fs.Unallocated)/ratio)
+	}
+	return fs.Unallocated
+}
+
+// deviceLabel names a btrfs member for display. A device-mapper node with a
+// single slave shows that slave, tagged "LUKS" for dm-crypt and "dm" otherwise.
+func deviceLabel(sysBlock, name string) string {
+	if sysBlock == "" {
+		return name
+	}
+	dir := filepath.Join(sysBlock, name)
+	if _, err := os.Stat(filepath.Join(dir, "dm")); err != nil {
+		return name
+	}
+	slaves, err := os.ReadDir(filepath.Join(dir, "slaves"))
+	if err != nil || len(slaves) != 1 {
+		return name
+	}
+	kind := "dm"
+	if strings.HasPrefix(readStr(filepath.Join(dir, "dm", "uuid")), "CRYPT-") {
+		kind = "LUKS"
+	}
+	return slaves[0].Name() + " (" + kind + ")"
 }
 
 func readStr(p string) string {

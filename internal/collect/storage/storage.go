@@ -105,7 +105,7 @@ func (c *Collector) Collect(ctx context.Context) (Snapshot, error) {
 		}
 	}
 
-	if s.Btrfs, err = ReadBtrfs(or(c.BtrfsRoot, DefaultBtrfsRoot)); err != nil {
+	if s.Btrfs, err = ReadBtrfs(or(c.BtrfsRoot, DefaultBtrfsRoot), or(c.SysBlock, "/sys/block")); err != nil {
 		s.BtrfsErr = err.Error()
 	}
 

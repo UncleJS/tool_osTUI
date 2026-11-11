@@ -36,11 +36,12 @@ func fullCtx() *core.Ctx {
 			{Name: "sda", ReadBps: 0, WriteBps: 1e3, Util: 95, ReadHistory: hist[:3], WriteHistory: hist[:2]},
 		},
 		TotalRead: 2.5e6, TotalWrite: 4.01e5,
-		Btrfs: []storage.BtrfsFS{{UUID: "cab92bb6-7fc5", Label: "fedora", Devices: []string{"dm-0"}, DeviceSize: 997409685504,
-			Unallocated: 520e9, Allocs: []storage.BtrfsAlloc{
-				{Type: "data", Profile: "single", Total: 450e9, Used: 347e9},
-				{Type: "metadata", Profile: "dup", Total: 6e9, Used: 3e9},
-				{Type: "system", Profile: "dup", Total: 32e6, Used: 1e5},
+		Btrfs: []storage.BtrfsFS{{UUID: "cab92bb6-7fc5", Label: "fedora", Devices: []string{"dm-0"},
+			DeviceLabels: []string{"nvme0n1p3 (LUKS)"}, DeviceSize: 997409685504,
+			Unallocated: 520e9, Used: 350e9, FreeEst: 623e9, Allocs: []storage.BtrfsAlloc{
+				{Type: "data", Profile: "single", Total: 450e9, Used: 347e9, DiskTotal: 450e9},
+				{Type: "metadata", Profile: "dup", Total: 6e9, Used: 3e9, DiskTotal: 12e9},
+				{Type: "system", Profile: "dup", Total: 32e6, Used: 1e5, DiskTotal: 64e6},
 			}}},
 		Health: storage.Health{At: time.Now(), Drives: []storage.Drive{{
 			Kind: "NVMe", Model: "CT1000P3PSSD8", Serial: "********8627", Device: "/dev/nvme0n1", Size: 1000204886016,
@@ -86,7 +87,7 @@ func TestViewSizes(t *testing.T) {
 func TestViewContent(t *testing.T) {
 	tab := NewTab(fullCtx()).(*Tab)
 	out := ansi.Strip(tab.View(160, 45))
-	for _, want := range []string{"Disk I/O", "nvme0n1", "CT1000P3PSSD8", "********8627", "9075 h", "fedora", "unallocated",
+	for _, want := range []string{"Disk I/O", "nvme0n1", "CT1000P3PSSD8", "********8627", "9075 h", "fedora", "nvme0n1p3 (LUKS)", "disk used", "free", "raw)", "unreserved",
 		"Tctl", "Composite", "balanced", "press s"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in\n%s", want, out)

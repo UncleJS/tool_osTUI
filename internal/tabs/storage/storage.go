@@ -13,6 +13,8 @@ import (
 	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
+	"github.com/charmbracelet/lipgloss"
+	"github.com/charmbracelet/x/ansi"
 
 	"github.com/UncleJS/tool_osTUI/internal/collect/power"
 	"github.com/UncleJS/tool_osTUI/internal/collect/sensors"
@@ -299,7 +301,7 @@ func (t *Tab) btrfsSection() section {
 	s, ok := t.storage()
 	want := 1
 	for _, fs := range s.Btrfs {
-		want += 1 + len(fs.Allocs) + 1
+		want += 2 + len(fs.Allocs) + 1
 	}
 	return section{title: "Btrfs allocation", want: want, min: 1, grow: true, render: func(iw, ih int) []string {
 		switch {
@@ -312,35 +314,64 @@ func (t *Tab) btrfsSection() section {
 		}
 		var lines []string
 		for _, fs := range s.Btrfs {
-			name := fs.Label
-			if name == "" {
-				name = fs.UUID[:min(8, len(fs.UUID))]
-			}
-			hdr := th.S().Bold(true).Render(name) + th.Dim(" on "+strings.Join(fs.Devices, ", "))
-			if fs.DeviceSize > 0 {
-				hdr += th.Dim(" · ") + th.S().Render(ui.Bytes(fs.DeviceSize))
-			}
-			lines = append(lines, hdr)
-			for _, a := range fs.Allocs {
-				label := ui.PadRight(th.Dim(a.Type), 9) + ui.PadRight(th.Dim(a.Profile), 7)
-				val := fmt.Sprintf(" %10s / %-10s %s", ui.Bytes(a.Used), ui.Bytes(a.Total), ui.Pct(a.UsedPct()))
-				bw := max(4, iw-16-len([]rune(val)))
-				lines = append(lines, label+ui.Bar(th, a.UsedPct(), bw)+th.S().Render(val))
-			}
-			if fs.DeviceSize > 0 {
-				pct := 100 * float64(fs.Unallocated) / float64(fs.DeviceSize)
-				col := th.Ok
-				switch {
-				case pct < 5:
-					col = th.Crit
-				case pct < 10:
-					col = th.Warn
-				}
-				lines = append(lines, th.Dim("unallocated ")+th.C(col).Render(ui.Bytes(fs.Unallocated))+th.Dim(fmt.Sprintf(" (%.0f%% of devices)", pct)))
-			}
+			lines = append(lines, btrfsLines(th, fs, iw)...)
 		}
 		return lines
 	}}
+}
+
+// btrfsLines renders one filesystem: header, overall usage, one row per
+// block-group type and the unallocated (unreserved) space. Chunk bars take
+// the colour of the unreserved space: full chunks are normal on btrfs and
+// only matter once no room is left to allocate new ones.
+func btrfsLines(th *ui.Theme, fs storage.BtrfsFS, iw int) []string {
+	name := fs.Label
+	if name == "" {
+		name = fs.UUID[:min(8, len(fs.UUID))]
+	}
+	devs := fs.DeviceLabels
+	if len(devs) != len(fs.Devices) {
+		devs = fs.Devices
+	}
+	hdr := th.S().Bold(true).Render(name) + th.Dim(" on "+strings.Join(devs, ", "))
+	if fs.DeviceSize > 0 {
+		hdr += th.Dim(" · ") + th.S().Render(ui.Bytes(fs.DeviceSize))
+	}
+	lines := []string{hdr}
+
+	row := func(label string, pct float64, col lipgloss.Color, val, suffix string) string {
+		bw := max(4, iw-16-ansi.StringWidth(val)-ansi.StringWidth(suffix))
+		return label + ui.BarColor(th, pct, bw, col) + th.S().Render(val) + th.Dim(suffix)
+	}
+
+	unPct, col := 0.0, th.Ok
+	if fs.DeviceSize > 0 {
+		unPct = 100 * float64(fs.Unallocated) / float64(fs.DeviceSize)
+		switch {
+		case unPct < 5:
+			col = th.Crit
+		case unPct < 10:
+			col = th.Warn
+		}
+		usedPct := 100 * float64(fs.Used) / float64(fs.DeviceSize)
+		val := fmt.Sprintf(" %10s / %-10s %s", ui.Bytes(fs.Used), ui.Bytes(fs.DeviceSize), ui.Pct(usedPct))
+		lines = append(lines, row(ui.PadRight(th.Dim("disk used"), 16), usedPct, th.Level(usedPct), val,
+			" · ~"+ui.Bytes(fs.FreeEst)+" free"))
+	}
+	for _, a := range fs.Allocs {
+		label := ui.PadRight(th.Dim(a.Type), 9) + ui.PadRight(th.Dim(a.Profile), 7)
+		val := fmt.Sprintf(" %10s / %-10s %s", ui.Bytes(a.Used), ui.Bytes(a.Total), ui.Pct(a.UsedPct()))
+		suffix := ""
+		if a.RawRatio() > 1 {
+			suffix = " (" + ui.Bytes(a.DiskTotal) + " raw)"
+		}
+		lines = append(lines, row(label, a.UsedPct(), col, val, suffix))
+	}
+	if fs.DeviceSize > 0 {
+		lines = append(lines, th.Dim("unreserved ")+th.C(col).Render(ui.Bytes(fs.Unallocated))+
+			th.Dim(fmt.Sprintf(" (%.0f%% of disk, free for new chunks)", unPct)))
+	}
+	return lines
 }
 
 func (t *Tab) sensorsSection() section {

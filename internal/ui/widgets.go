@@ -12,14 +12,20 @@ import (
 	"github.com/charmbracelet/x/ansi"
 )
 
-// Bar renders a horizontal utilisation bar of exactly width cells.
+// Bar renders a horizontal utilisation bar of exactly width cells, coloured
+// by utilisation level.
 func Bar(t *Theme, pct float64, width int) string {
+	return BarColor(t, pct, width, t.Level(pct))
+}
+
+// BarColor is Bar with an explicit fill colour.
+func BarColor(t *Theme, pct float64, width int, color lipgloss.Color) string {
 	if width <= 0 {
 		return ""
 	}
 	pct = clamp(pct, 0, 100)
 	filled := int(math.Round(pct / 100 * float64(width)))
-	return t.C(t.Level(pct)).Render(strings.Repeat("█", filled)) +
+	return t.C(color).Render(strings.Repeat("█", filled)) +
 		t.C(t.Border).Render(strings.Repeat("░", width-filled))
 }
 

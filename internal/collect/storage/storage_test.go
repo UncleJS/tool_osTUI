@@ -68,7 +68,7 @@ func TestParseAndRates(t *testing.T) {
 }
 
 func TestBtrfs(t *testing.T) {
-	fss, err := ReadBtrfs("testdata/btrfs")
+	fss, err := ReadBtrfs("testdata/btrfs", "testdata/btrfs_sysblock")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -89,7 +89,22 @@ func TestBtrfs(t *testing.T) {
 	if want := f.DeviceSize - (364006866944 + 8589934592 + 16777216); f.Unallocated != want {
 		t.Fatalf("unallocated = %d want %d", f.Unallocated, want)
 	}
-	if fss, err := ReadBtrfs("testdata/none"); err != nil || fss != nil {
+	if meta.RawRatio() != 2 || data.RawRatio() != 1 {
+		t.Fatalf("raw ratio meta=%v data=%v", meta.RawRatio(), data.RawRatio())
+	}
+	if want := uint64(347412963328 + 2525691904 + 65536); f.Used != want {
+		t.Fatalf("used = %d want %d", f.Used, want)
+	}
+	if want := (364006866944 - 347412963328) + f.Unallocated; f.FreeEst != want {
+		t.Fatalf("free = %d want %d", f.FreeEst, want)
+	}
+	if len(f.DeviceLabels) != 1 || f.DeviceLabels[0] != "nvme0n1p3 (LUKS)" {
+		t.Fatalf("labels = %v", f.DeviceLabels)
+	}
+	if fss, _ := ReadBtrfs("testdata/btrfs", "testdata/none"); fss[0].DeviceLabels[0] != "dm-0" {
+		t.Fatalf("fallback label = %v", fss[0].DeviceLabels)
+	}
+	if fss, err := ReadBtrfs("testdata/none", ""); err != nil || fss != nil {
 		t.Fatal("missing root should be empty")
 	}
 }
