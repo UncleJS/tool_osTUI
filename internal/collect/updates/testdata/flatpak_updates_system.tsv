@@ -1,0 +1,5 @@
+org.darktable.Darktable	darktable	5.6.1	stable	fedora	x86_64
+org.gnome.Extensions	Extensions	51.alpha	stable	fedora	x86_64
+org.fedoraproject.Platform.CL.default	Mesa		f45	fedora	x86_64
+org.fedoraproject.Platform.GL.default	Mesa		f45	fedora	x86_64
+org.fedoraproject.Platform	Fedora Platform	45	f45	fedora	x86_64

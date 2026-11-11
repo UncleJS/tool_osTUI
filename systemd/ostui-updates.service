@@ -1,0 +1,16 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Background update check; results land in ~/.local/state/ostui/updates.json
+# and show on the dashboard. Installed to ~/.config/systemd/user/.
+
+[Unit]
+Description=ostui background update check
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/ostui check-updates
+Nice=10
+IOSchedulingClass=idle
+TimeoutStartSec=15min

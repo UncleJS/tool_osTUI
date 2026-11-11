@@ -1,0 +1,20 @@
+[
+    {
+        "Unit": "ostui-fixture-au1.service",
+        "Container": "b86c33de9e31 (ostui-fixture-au1)",
+        "ContainerName": "ostui-fixture-au1",
+        "ContainerID": "b86c33de9e31015548d18ab0783afda3836c67d3d7f2f23a39480bef02bf85a9",
+        "Image": "registry.fedoraproject.org/fedora:44",
+        "Policy": "registry",
+        "Updated": "false"
+    },
+    {
+        "Unit": "ostui-fixture-au2.service",
+        "Container": "cc8f878de789 (ostui-fixture-au2)",
+        "ContainerName": "ostui-fixture-au2",
+        "ContainerID": "cc8f878de7893927364ce85562eb267c27fba131e6fa9095b426946b3293b4b3",
+        "Image": "registry.fedoraproject.org/fedora:43",
+        "Policy": "registry",
+        "Updated": "pending"
+    }
+]

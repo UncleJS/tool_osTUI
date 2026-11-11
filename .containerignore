@@ -1,0 +1,9 @@
+.git
+.gitignore
+.containerignore
+Containerfile
+quadlet
+systemd
+scripts
+*.md
+LICENSE

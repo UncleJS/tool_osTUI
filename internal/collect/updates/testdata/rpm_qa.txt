@@ -1,0 +1,15 @@
+bash.x86_64 5.3.9-3.fc44
+coreutils.x86_64 9.10-5.fc44
+curl.x86_64 8.18.0-4.fc44
+glib2.x86_64 2.88.0-1.fc44
+gnupg2-dirmngr.x86_64 2.4.9-5.fc44
+gnupg2-gpg-agent.x86_64 2.4.9-5.fc44
+gnupg2-gpgconf.x86_64 2.4.9-5.fc44
+gnupg2-keyboxd.x86_64 2.4.9-5.fc44
+gnupg2-verify.x86_64 2.4.9-5.fc44
+gnupg2.x86_64 2.4.9-5.fc44
+gpg-pubkey.(none) 36f612dcf27f7d1a48a835e4dbfcf71c6d9f90a6-6786af3b
+libcurl.x86_64 8.18.0-4.fc44
+sqlite-libs.x86_64 3.51.2-1.fc44
+systemd-libs.x86_64 259.5-1.fc44
+tzdata.noarch 2026a-1.fc44

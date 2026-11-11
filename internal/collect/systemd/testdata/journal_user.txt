@@ -1,0 +1,30 @@
+2026-11-11T19:15:31+02:00 fedora systemd[1859]: Started podmantui-demo-tcp.service - podmanTUI demo tcp (busybox nc).
+2026-11-11T19:15:31+02:00 fedora podmantui-demo-tcp[2122785]: 45b43bb7cfdc2840f1970ecb7c58757dfb1008ec374a226a94fca312b8ff7cbb
+2026-11-11T19:15:31+02:00 fedora podman[2122785]: 2026-11-11 19:15:31.648564043 +0200 SAST m=+2.832486306 image pull 3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e docker.io/library/alpine:3.24
+2026-11-11T19:21:12+02:00 fedora systemd[1859]: Stopping podmantui-demo-tcp.service - podmanTUI demo tcp (busybox nc)...
+2026-11-11T19:21:12+02:00 fedora podmantui-demo-tcp[2123019]: punt!
+2026-11-11T19:21:12+02:00 fedora podman[2174214]: 2026-11-11 19:21:12.442176803 +0200 SAST m=+0.034194569 container died 45b43bb7cfdc2840f1970ecb7c58757dfb1008ec374a226a94fca312b8ff7cbb (image=docker.io/library/alpine:3.24, name=podmantui-demo-tcp, PODMAN_SYSTEMD_UNIT=podmantui-demo-tcp.service, io.podmantui.project=podmantui)
+2026-11-11T19:21:12+02:00 fedora podman[2174214]: 2026-11-11 19:21:12.469234046 +0200 SAST m=+0.061251822 container remove 45b43bb7cfdc2840f1970ecb7c58757dfb1008ec374a226a94fca312b8ff7cbb (image=docker.io/library/alpine:3.24, name=podmantui-demo-tcp, pod_id=ca3d03f037fc529a566669e017f24413c8ebb6c2a16f59e404c76f0db7a0423e, PODMAN_SYSTEMD_UNIT=podmantui-demo-tcp.service, io.podmantui.project=podmantui)
+2026-11-11T19:21:12+02:00 fedora podmantui-demo-tcp[2174214]: podmantui-demo-tcp
+2026-11-11T19:21:12+02:00 fedora systemd[1859]: podmantui-demo-tcp.service: Main process exited, code=exited, status=143/n/a
+2026-11-11T19:21:12+02:00 fedora systemd[1859]: podmantui-demo-tcp.service: Failed with result 'exit-code'.
+2026-11-11T19:21:12+02:00 fedora systemd[1859]: Stopped podmantui-demo-tcp.service - podmanTUI demo tcp (busybox nc).
+2026-11-11T19:21:19+02:00 fedora systemd[1859]: Starting podmantui-demo-tcp.service - podmanTUI demo tcp (busybox nc)...
+2026-11-11T19:21:19+02:00 fedora podman[2175038]: 2026-11-11 19:21:19.389088053 +0200 SAST m=+0.028594605 container create 1a4b30e2e995734fb039337618824b73afbf52095995c13a765a1066e72181a6 (image=docker.io/library/alpine:3.24, name=podmantui-demo-tcp, pod_id=ca3d03f037fc529a566669e017f24413c8ebb6c2a16f59e404c76f0db7a0423e, io.podmantui.project=podmantui, PODMAN_SYSTEMD_UNIT=podmantui-demo-tcp.service)
+2026-11-11T19:21:19+02:00 fedora podman[2175038]: 2026-11-11 19:21:19.445232157 +0200 SAST m=+0.084738729 container init 1a4b30e2e995734fb039337618824b73afbf52095995c13a765a1066e72181a6 (image=docker.io/library/alpine:3.24, name=podmantui-demo-tcp, pod_id=ca3d03f037fc529a566669e017f24413c8ebb6c2a16f59e404c76f0db7a0423e, io.podmantui.project=podmantui, PODMAN_SYSTEMD_UNIT=podmantui-demo-tcp.service)
+2026-11-11T19:21:19+02:00 fedora podman[2175038]: 2026-11-11 19:21:19.450819347 +0200 SAST m=+0.090325909 container start 1a4b30e2e995734fb039337618824b73afbf52095995c13a765a1066e72181a6 (image=docker.io/library/alpine:3.24, name=podmantui-demo-tcp, pod_id=ca3d03f037fc529a566669e017f24413c8ebb6c2a16f59e404c76f0db7a0423e, PODMAN_SYSTEMD_UNIT=podmantui-demo-tcp.service, io.podmantui.project=podmantui)
+2026-11-11T19:21:19+02:00 fedora systemd[1859]: Started podmantui-demo-tcp.service - podmanTUI demo tcp (busybox nc).
+2026-11-11T19:21:19+02:00 fedora podmantui-demo-tcp[2175038]: 1a4b30e2e995734fb039337618824b73afbf52095995c13a765a1066e72181a6
+2026-11-11T19:21:19+02:00 fedora podman[2175038]: 2026-11-11 19:21:19.375389345 +0200 SAST m=+0.014895897 image pull 3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e docker.io/library/alpine:3.24
+2026-11-11T19:21:30+02:00 fedora systemd[1859]: Stopping podmantui-demo-tcp.service - podmanTUI demo tcp (busybox nc)...
+2026-11-11T19:21:30+02:00 fedora podmantui-demo-tcp[2175057]: punt!
+2026-11-11T19:21:30+02:00 fedora podman[2176166]: 2026-11-11 19:21:30.812131563 +0200 SAST m=+0.033172797 container died 1a4b30e2e995734fb039337618824b73afbf52095995c13a765a1066e72181a6 (image=docker.io/library/alpine:3.24, name=podmantui-demo-tcp, PODMAN_SYSTEMD_UNIT=podmantui-demo-tcp.service, io.podmantui.project=podmantui)
+2026-11-11T19:21:30+02:00 fedora podman[2176166]: 2026-11-11 19:21:30.838889208 +0200 SAST m=+0.059930422 container remove 1a4b30e2e995734fb039337618824b73afbf52095995c13a765a1066e72181a6 (image=docker.io/library/alpine:3.24, name=podmantui-demo-tcp, pod_id=ca3d03f037fc529a566669e017f24413c8ebb6c2a16f59e404c76f0db7a0423e, PODMAN_SYSTEMD_UNIT=podmantui-demo-tcp.service, io.podmantui.project=podmantui)
+2026-11-11T19:21:30+02:00 fedora podmantui-demo-tcp[2176166]: podmantui-demo-tcp
+2026-11-11T19:21:30+02:00 fedora systemd[1859]: podmantui-demo-tcp.service: Main process exited, code=exited, status=143/n/a
+2026-11-11T19:21:30+02:00 fedora podman[2176166]: 2026-11-11 19:21:30.914424045 +0200 SAST m=+0.135465279 pod stop ca3d03f037fc529a566669e017f24413c8ebb6c2a16f59e404c76f0db7a0423e (image=, name=podmantui-demo)
+2026-11-11T19:21:30+02:00 fedora podman[2176166]: 2026-11-11 19:21:30.930295357 +0200 SAST m=+0.151336601 container died e988efc8f5d751e3a89f87ae4bdcabb8735ff62d389920b20ad94b35571952b4 (image=, name=podmantui-demo-infra, PODMAN_SYSTEMD_UNIT=podmantui-demo-pod.service, io.podmantui.project=podmantui)
+2026-11-11T19:21:30+02:00 fedora podman[2176166]: 2026-11-11 19:21:30.987721267 +0200 SAST m=+0.208762501 container cleanup e988efc8f5d751e3a89f87ae4bdcabb8735ff62d389920b20ad94b35571952b4 (image=, name=podmantui-demo-infra, pod_id=ca3d03f037fc529a566669e017f24413c8ebb6c2a16f59e404c76f0db7a0423e, PODMAN_SYSTEMD_UNIT=podmantui-demo-pod.service, io.podmantui.project=podmantui)
+2026-11-11T19:21:30+02:00 fedora podman[2176166]: 2026-11-11 19:21:30.991461759 +0200 SAST m=+0.212502983 pod stop ca3d03f037fc529a566669e017f24413c8ebb6c2a16f59e404c76f0db7a0423e (image=, name=podmantui-demo)
+2026-11-11T19:21:31+02:00 fedora systemd[1859]: podmantui-demo-tcp.service: Failed with result 'exit-code'.
+2026-11-11T19:21:31+02:00 fedora systemd[1859]: Stopped podmantui-demo-tcp.service - podmanTUI demo tcp (busybox nc).

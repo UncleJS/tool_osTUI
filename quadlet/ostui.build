@@ -1,0 +1,20 @@
+# SPDX-License-Identifier: AGPL-3.0-or-later
+# Copyright (C) 2026 UncleJS
+#
+# Quadlet build unit for the ostui image. scripts/install.sh renders the
+# @REPO_DIR@ / @VERSION@ placeholders and installs it to
+# ~/.config/containers/systemd/, which generates ostui-build.service.
+
+[Unit]
+Description=Build the ostui image
+
+[Build]
+ImageTag=localhost/ostui:latest
+File=@REPO_DIR@/Containerfile
+SetWorkingDirectory=@REPO_DIR@
+Label=io.ostui.project=ostui
+BuildArg=VERSION=@VERSION@
+Pull=missing
+
+[Service]
+TimeoutStartSec=900

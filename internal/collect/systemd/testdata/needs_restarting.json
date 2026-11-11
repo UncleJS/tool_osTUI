@@ -1,0 +1,8 @@
+[
+  {
+    "type":"reboot",
+    "reboot_required":false,
+    "packages":[],
+    "documentation":"https://access.redhat.com/solutions/27943"
+  }
+]

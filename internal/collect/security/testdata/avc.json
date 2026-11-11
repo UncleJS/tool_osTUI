@@ -1,0 +1,5 @@
+{"__REALTIME_TIMESTAMP":"1762870000000000","_COMM":"chcon","_AUDIT_FIELD_SCONTEXT":"system_u:system_r:tuned_t:s0","_AUDIT_FIELD_TCONTEXT":"system_u:system_r:tuned_t:s0","_AUDIT_FIELD_TCLASS":"capability2","_AUDIT_FIELD_PERMISSIVE":"0","MESSAGE":"AVC avc:  denied  { mac_admin } for  pid=1234 comm=\"chcon\" capability=33  scontext=system_u:system_r:tuned_t:s0 tcontext=system_u:system_r:tuned_t:s0 tclass=capability2 permissive=0"}
+{"__REALTIME_TIMESTAMP":"1762873600000000","MESSAGE":"AVC avc:  denied  { read write } for  pid=42 comm=\"httpd\" name=\"index.html\" dev=\"dm-0\" ino=99 scontext=system_u:system_r:httpd_t:s0 tcontext=unconfined_u:object_r:user_home_t:s0 tclass=file permissive=1"}
+{"__REALTIME_TIMESTAMP":"1762860000000000","_COMM":"rsync","_AUDIT_FIELD_PATH":"/srv/data","MESSAGE":[65,86,67,32,97,118,99,58,32,32,100,101,110,105,101,100,32,32,123,32,103,101,116,97,116,116,114,32,125,32,102,111,114,32,32,116,99,108,97,115,115,61,100,105,114,32,112,101,114,109,105,115,115,105,118,101,61,48]}
+{"__REALTIME_TIMESTAMP":"1762850000000000","MESSAGE":"AVC avc:  granted  { setsecparam } for  pid=1 comm=\"load_policy\" tclass=security"}
+not json

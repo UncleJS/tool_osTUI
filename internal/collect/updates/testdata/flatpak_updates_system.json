@@ -1,0 +1,42 @@
+[
+  {
+    "application_id" : "org.darktable.Darktable",
+    "name" : "darktable",
+    "version" : "5.6.1",
+    "branch" : "stable",
+    "origin" : "fedora",
+    "arch" : "x86_64"
+  },
+  {
+    "application_id" : "org.gnome.Extensions",
+    "name" : "Extensions",
+    "version" : "51.alpha",
+    "branch" : "stable",
+    "origin" : "fedora",
+    "arch" : "x86_64"
+  },
+  {
+    "application_id" : "org.fedoraproject.Platform.CL.default",
+    "name" : "Mesa",
+    "version" : "",
+    "branch" : "f45",
+    "origin" : "fedora",
+    "arch" : "x86_64"
+  },
+  {
+    "application_id" : "org.fedoraproject.Platform.GL.default",
+    "name" : "Mesa",
+    "version" : "",
+    "branch" : "f45",
+    "origin" : "fedora",
+    "arch" : "x86_64"
+  },
+  {
+    "application_id" : "org.fedoraproject.Platform",
+    "name" : "Fedora Platform",
+    "version" : "45",
+    "branch" : "f45",
+    "origin" : "fedora",
+    "arch" : "x86_64"
+  }
+]

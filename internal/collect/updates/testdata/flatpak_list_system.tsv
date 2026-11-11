@@ -1,0 +1,18 @@
+com.spotify.Client	1.2.95.453.g0eeebbed	stable	x86_64
+io.github.olaproeis.Ferrite	0.3.0	stable	x86_64
+org.darktable.Darktable	5.6.1	stable	x86_64
+org.fedoraproject.Platform	40	f40	x86_64
+org.fedoraproject.Platform	45	f45	x86_64
+org.fedoraproject.Platform.CL.default		f45	x86_64
+org.fedoraproject.Platform.GL.default		f45	x86_64
+org.fedoraproject.Platform.Locale		f45	x86_64
+org.freedesktop.Platform	freedesktop-sdk-25.08.19	25.08	x86_64
+org.freedesktop.Platform.GL.default	26.2.5	25.08	x86_64
+org.freedesktop.Platform.GL.default	26.2.5	25.08-extra	x86_64
+org.freedesktop.Platform.codecs-extra		25.08-extra	x86_64
+org.gnome.Extensions	51.alpha	stable	x86_64
+org.gnome.gitlab.somas.Apostrophe	2.6.3	stable	x86_64
+org.kde.KStyle.Adwaita		5.15-25.08	x86_64
+org.kde.Platform		5.15-25.08	x86_64
+org.kde.WaylandDecoration.QAdwaitaDecorations		5.15-25.08	x86_64
+org.videolan.VLC	3.0.24	stable	x86_64

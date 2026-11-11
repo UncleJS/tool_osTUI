@@ -1,0 +1,13 @@
+Upgrades
+curl.x86_64             8.18.0-14.fc44 updates
+glib2.x86_64            2.88.4-1.fc44  updates
+gnupg2.x86_64           2.4.9-16.fc44  updates
+gnupg2-dirmngr.x86_64   2.4.9-16.fc44  updates
+gnupg2-gpg-agent.x86_64 2.4.9-16.fc44  updates
+gnupg2-gpgconf.x86_64   2.4.9-16.fc44  updates
+gnupg2-keyboxd.x86_64   2.4.9-16.fc44  updates
+gnupg2-verify.x86_64    2.4.9-16.fc44  updates
+libcurl.x86_64          8.18.0-14.fc44 updates
+sqlite-libs.x86_64      3.51.2-2.fc44  updates
+systemd-libs.x86_64     259.10-1.fc44  updates
+tzdata.noarch           2026f-1.fc44   updates

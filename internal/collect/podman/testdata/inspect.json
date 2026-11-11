@@ -1,0 +1,68 @@
+[
+    {
+        "Id": "d73b76c98376ef32f9667696027ddceeca2d41151b02c1d48ac5af59c3806507",
+        "Created": "2026-11-11T06:24:32.704140118+02:00",
+        "Path": "docker-entrypoint.sh",
+        "Args": [
+            "mariadbd"
+        ],
+        "ImageName": "docker.io/library/mariadb:11",
+        "Image": "0f2506b4b989879f5e004ba606b1d6711d467dee12be80c81799dd046fcc753c",
+        "Name": "bookmark-db",
+        "Pod": "31ace8b87c6d6a555f5bec6fcfdd29b149c54969bd8eef07157791de5c8af6b5",
+        "RestartCount": 0,
+        "Mounts": [
+            {
+                "Type": "volume",
+                "Name": "bookmark-db-data",
+                "Source": "/home/jacos/.local/share/containers/storage/volumes/bookmark-db-data/_data",
+                "Destination": "/var/lib/mysql",
+                "Driver": "local",
+                "Mode": "Z",
+                "Options": [
+                    "nosuid",
+                    "nodev",
+                    "rbind"
+                ],
+                "RW": true,
+                "Propagation": "rprivate"
+            }
+        ],
+        "State": {
+            "Status": "running",
+            "Running": true,
+            "ExitCode": 0,
+            "Error": "",
+            "StartedAt": "2026-11-11T06:24:32.777612524+02:00",
+            "FinishedAt": "0001-01-01T00:00:00Z",
+            "Health": {
+                "Status": "healthy",
+                "FailingStreak": 0
+            }
+        },
+        "Config": {
+            "Cmd": [
+                "mariadbd"
+            ],
+            "Entrypoint": [
+                "docker-entrypoint.sh"
+            ],
+            "Image": "docker.io/library/mariadb:11",
+            "Labels": {
+                "PODMAN_SYSTEMD_UNIT": "bookmark-db.service",
+                "org.opencontainers.image.authors": "MariaDB Community",
+                "org.opencontainers.image.base.name": "docker.io/library/ubuntu:noble",
+                "org.opencontainers.image.description": "MariaDB Database for relational SQL",
+                "org.opencontainers.image.documentation": "https://hub.docker.com/_/mariadb/",
+                "org.opencontainers.image.licenses": "GPL-2.0",
+                "org.opencontainers.image.source": "https://github.com/MariaDB/mariadb-docker",
+                "org.opencontainers.image.title": "MariaDB Database",
+                "org.opencontainers.image.url": "https://github.com/MariaDB/mariadb-docker",
+                "org.opencontainers.image.vendor": "MariaDB Community",
+                "org.opencontainers.image.version": "11.8.9"
+            },
+            "WorkingDir": "/",
+            "User": ""
+        }
+    }
+]

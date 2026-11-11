@@ -1,0 +1,66 @@
+{
+  "Devices" : [
+    {
+      "Name" : "System Firmware",
+      "DeviceId" : "a45df35ac0e948ee180fe216a5f703f32dda163f",
+      "Guid" : [
+        "230c8b18-8d9b-53ec-838b-6cfc0383493a"
+      ],
+      "Plugin" : "uefi_capsule",
+      "Flags" : [
+        "internal",
+        "updatable",
+        "require-ac",
+        "needs-reboot"
+      ],
+      "Vendor" : "LENOVO",
+      "Version" : "0.1.42",
+      "VersionFormat" : "triplet",
+      "Releases" : [
+        {
+          "AppstreamId" : "com.lenovo.ThinkPadN2IET.firmware",
+          "RemoteId" : "lvfs",
+          "Name" : "ThinkPad T14 Gen 2",
+          "Summary" : "Lenovo ThinkPad T14 Gen 2 System Firmware",
+          "Version" : "0.1.48",
+          "Urgency" : "high",
+          "Issues" : [
+            "CVE-2025-12345",
+            "CVE-2025-23456"
+          ],
+          "Flags" : [
+            "is-upgrade"
+          ]
+        },
+        {
+          "AppstreamId" : "com.lenovo.ThinkPadN2IET.firmware",
+          "RemoteId" : "lvfs",
+          "Name" : "ThinkPad T14 Gen 2",
+          "Version" : "0.1.45",
+          "Urgency" : "medium",
+          "Flags" : [
+            "is-upgrade"
+          ]
+        }
+      ]
+    },
+    {
+      "Name" : "CT1000P3PSSD8",
+      "DeviceId" : "310f45f1f223064b5c16bf6dff31146755a64480",
+      "Plugin" : "nvme",
+      "Vendor" : "Crucial",
+      "Version" : "P9CR30A",
+      "Releases" : [
+        {
+          "RemoteId" : "lvfs",
+          "Name" : "P3",
+          "Version" : "P9CR31A",
+          "Urgency" : "medium",
+          "Flags" : [
+            "is-upgrade"
+          ]
+        }
+      ]
+    }
+  ]
+}

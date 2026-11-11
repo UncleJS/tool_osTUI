@@ -1,0 +1,12 @@
+16.554s sys-module-fuse.device
+16.504s sys-devices-platform-MSFT0101:00-tpm-tpm0.device
+16.504s dev-tpm0.device
+16.398s sys-devices-pnp0-00:00-00:00:0-00:00:0.0-tty-ttyS0.device
+16.398s dev-ttyS0.device
+16.396s sys-devices-platform-serial8250-serial8250:0-serial8250:0.3-tty-ttyS3.device
+16.396s dev-ttyS3.device
+16.395s dev-ttyS1.device
+16.395s sys-devices-platform-serial8250-serial8250:0-serial8250:0.1-tty-ttyS1.device
+16.392s sys-devices-platform-serial8250-serial8250:0-serial8250:0.2-tty-ttyS2.device
+16.392s dev-ttyS2.device
+16.390s sys-devices-platform-MSFT0101:00-tpmrm-tpmrm0.device

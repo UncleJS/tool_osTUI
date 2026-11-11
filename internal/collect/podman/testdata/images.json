@@ -1,0 +1,1230 @@
+[
+    {
+        "Id": "6d0f03d3272be1266952ad2f065e739c0fb5c4c23f1842d0d7bfaa8ca0afa865",
+        "ParentId": "56e0a46959f77b3a37d559dc91ff52a010ad9175f805641769c3388728f1bacd",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/ostui-test@sha256:74152b603e65669f3c351f6e5e9142dd9f0e889ad692061011d0569fa8649856"
+        ],
+        "Size": 456089590,
+        "SharedSize": 0,
+        "VirtualSize": 456089590,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.ostui.project": "ostui"
+        },
+        "Containers": 0,
+        "Digest": "sha256:74152b603e65669f3c351f6e5e9142dd9f0e889ad692061011d0569fa8649856",
+        "History": [
+            "localhost/ostui-test:latest"
+        ],
+        "Names": [
+            "localhost/ostui-test:latest"
+        ],
+        "Created": 1794420573,
+        "CreatedAt": "2026-11-11T18:09:33Z"
+    },
+    {
+        "Id": "154bdcbf7e5abb7da3f7e88c2d1bf3e9771bd1cf42344b5aa76a561a12c66fe1",
+        "ParentId": "40f90638726653c794d55bdead6743970dafb300ac47e467064235f4cd45a4fb",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/ostui-tidy@sha256:620d3e8126a069323c824690a2bb9b528fdb67b9afedeca8cc5dde056463b97e"
+        ],
+        "Size": 366080021,
+        "SharedSize": 0,
+        "VirtualSize": 366080021,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.ostui.project": "ostui"
+        },
+        "Containers": 0,
+        "Digest": "sha256:620d3e8126a069323c824690a2bb9b528fdb67b9afedeca8cc5dde056463b97e",
+        "History": [
+            "localhost/ostui-tidy:latest"
+        ],
+        "Names": [
+            "localhost/ostui-tidy:latest"
+        ],
+        "Created": 1794420554,
+        "CreatedAt": "2026-11-11T18:09:14Z"
+    },
+    {
+        "Id": "595d7f43280196029d9d35c2ad5da43b8b3d623143fd28ab1efc49a7e07ee2ea",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [],
+        "Size": 1457,
+        "SharedSize": 0,
+        "VirtualSize": 1457,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.ostui.project": "ostui",
+            "org.opencontainers.image.licenses": "AGPL-3.0-or-later",
+            "org.opencontainers.image.title": "ostui"
+        },
+        "Containers": 0,
+        "Dangling": true,
+        "Digest": "sha256:db3b7f29e091ec61fa7d4777e725cd2674784e3e741da73a9ba69a6aa7f74815",
+        "History": [
+            "docker.io/library/f5ab144f75762af5a243c9623b090f14f402efeb8e8d6566a1cb8ccb99ff635d-tmp:latest"
+        ],
+        "Created": 1794420442,
+        "CreatedAt": "2026-11-11T18:07:22Z"
+    },
+    {
+        "Id": "f92e914aae7d56cc20ebe74902dd822acac3e819ca66f981a6a8ed429636b205",
+        "ParentId": "ad5b50ee5ab4bbb2028ca0800c37a9b4059e750ccab33ecd947103a8864d782e",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/ostui@sha256:f04535450dda956659433fb5679aa6e14bc2ee980a1b6b93c3e4083f80b1d5a3"
+        ],
+        "Size": 4034796,
+        "SharedSize": 0,
+        "VirtualSize": 4034796,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.ostui.project": "ostui",
+            "org.opencontainers.image.licenses": "AGPL-3.0-or-later",
+            "org.opencontainers.image.title": "ostui"
+        },
+        "Containers": 0,
+        "Digest": "sha256:f04535450dda956659433fb5679aa6e14bc2ee980a1b6b93c3e4083f80b1d5a3",
+        "History": [
+            "localhost/ostui:latest"
+        ],
+        "Names": [
+            "localhost/ostui:latest"
+        ],
+        "Created": 1794420442,
+        "CreatedAt": "2026-11-11T18:07:22Z"
+    },
+    {
+        "Id": "e39faf0ac452dc181059aee4cfcab631c37f67eb63f60f4f6929bf3465561bbd",
+        "ParentId": "35e4e8967de3b25d02a6880a06b57ed50b8f25ad4a9526a10e01f89ace0470a3",
+        "RepoTags": null,
+        "RepoDigests": [],
+        "Size": 446161642,
+        "SharedSize": 0,
+        "VirtualSize": 446161642,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.ostui.project": "ostui"
+        },
+        "Containers": 0,
+        "Dangling": true,
+        "Digest": "sha256:bd454fbf77230677fd5cc2ca94e1700c949b56ea866d0e9bc344bd032c181ad7",
+        "History": [
+            "localhost/ostui-test:latest"
+        ],
+        "Created": 1794420432,
+        "CreatedAt": "2026-11-11T18:07:12Z"
+    },
+    {
+        "Id": "3ee5a96683db1ecf128ca3a51b9280002b3cfdc13cfd10d4c92778649c6cc3af",
+        "ParentId": "4d600e7364d4e64e4f97e40b2177393c138db231002ac06a55a5a42fc7698340",
+        "RepoTags": null,
+        "RepoDigests": [],
+        "Size": 353303060,
+        "SharedSize": 0,
+        "VirtualSize": 353303060,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.ostui.project": "ostui"
+        },
+        "Containers": 0,
+        "Dangling": true,
+        "Digest": "sha256:ce3059369899695b08168fbda3f139b5d2b45eb7907756fdb6b725d9ea01065d",
+        "History": [
+            "localhost/ostui-tidy:latest"
+        ],
+        "Created": 1794420415,
+        "CreatedAt": "2026-11-11T18:06:55Z"
+    },
+    {
+        "Id": "64b5722f3e344c894c446638cbb928e63e29963a688bf0627628ed745aee8604",
+        "ParentId": "85c044e15e47745c7f817166741aa1fe9fbfa3de09215e2baf6e901d30567193",
+        "RepoTags": null,
+        "RepoDigests": [],
+        "Size": 347452994,
+        "SharedSize": 0,
+        "VirtualSize": 347452994,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.ostui.project": "ostui"
+        },
+        "Containers": 0,
+        "Dangling": true,
+        "Digest": "sha256:b0cde53f3e5ce9a189b67da250efe5c8deab51c4be3f36b5f8a797bab9d0be5f",
+        "History": [
+            "docker.io/library/c1326e9a8f2f32df32ea547da16297975ec7c83dbc6617b8f914af30a8362b18-tmp:latest"
+        ],
+        "Created": 1794420392,
+        "CreatedAt": "2026-11-11T18:06:32Z"
+    },
+    {
+        "Id": "35d6ebbe62df21c14fce605a5ef903a2c4650dbdf678c2bb11c3a78064df10c6",
+        "ParentId": "0cac5941c435209876b10fed53459aca6a5e4dff0b76425cba191663a4cf63d0",
+        "RepoTags": null,
+        "RepoDigests": [],
+        "Size": 355940372,
+        "SharedSize": 0,
+        "VirtualSize": 355940372,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.ostui.project": "ostui"
+        },
+        "Containers": 0,
+        "Dangling": true,
+        "Digest": "sha256:851fb7f3d07fe85f881fb85b560c9fb53f86427702655341e00d467f2bc89060",
+        "History": [
+            "localhost/ostui-tidy:latest"
+        ],
+        "Created": 1794420376,
+        "CreatedAt": "2026-11-11T18:06:16Z"
+    },
+    {
+        "Id": "8d6f69d674891857c78f732920bb4fc6f153f99a4e6d39890abf3633c8474d3e",
+        "ParentId": "b690217cb8160c9d4c57c5906e4b8ecef3693aa3d4c07ebc7e95ec56b13813c0",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/podmantui-builder@sha256:978d015df08efbf6bbe36b20597c67f9c7c70cfefdf4432fc15aff0ccd38ed59"
+        ],
+        "Size": 8048712,
+        "SharedSize": 0,
+        "VirtualSize": 8048712,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "io.podmantui.project": "podmantui"
+        },
+        "Containers": 0,
+        "Digest": "sha256:978d015df08efbf6bbe36b20597c67f9c7c70cfefdf4432fc15aff0ccd38ed59",
+        "History": [
+            "localhost/podmantui-builder:latest"
+        ],
+        "Names": [
+            "localhost/podmantui-builder:latest"
+        ],
+        "Created": 1794420094,
+        "CreatedAt": "2026-11-11T18:01:34Z"
+    },
+    {
+        "Id": "3c6c9121cce11c11138e759247c84a372f94748ac9822dcce1d19846d891b1f3",
+        "ParentId": "df13815dafa9da1af05f040f14f03dd8e0152d93156cf49aeaa1720d96a7e4b8",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/superset_app@sha256:86a7a5f235b993ff6b80383db1c6a1646f8b2ef04e6c56e27eb40614733f83e4"
+        ],
+        "Size": 901128721,
+        "SharedSize": 0,
+        "VirtualSize": 901128721,
+        "Labels": {
+            "app": "superset-elections",
+            "base": "3.10-slim-bookworm",
+            "build_actor": "rusackas",
+            "build_trigger": "6.1.0",
+            "io.buildah.version": "1.43.5",
+            "sha": "c83fb2bb1dcfac41ac51bcebd82471f4a7180d18",
+            "target": "lean",
+            "version": "6.1.0"
+        },
+        "Containers": 1,
+        "Digest": "sha256:86a7a5f235b993ff6b80383db1c6a1646f8b2ef04e6c56e27eb40614733f83e4",
+        "History": [
+            "localhost/superset_app:latest"
+        ],
+        "Names": [
+            "localhost/superset_app:latest"
+        ],
+        "Created": 1794384196,
+        "CreatedAt": "2026-11-11T08:03:16Z"
+    },
+    {
+        "Id": "04a1ffa3d5d75139957e9b9100b2767fde13fdbea42e807f2c1116df3abe8ffd",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/dev_pegxit_swagger@sha256:994391b80a12eb8480795555781fb2bc3716010f6fa42eb1c011cfc7d6b5d369"
+        ],
+        "Size": 140172111,
+        "SharedSize": 0,
+        "VirtualSize": 140172111,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "maintainer": "char0n",
+            "org.opencontainers.image.authors": "vladimir.gorej@gmail.com",
+            "org.opencontainers.image.description": "SwaggerUI Docker image",
+            "org.opencontainers.image.licenses": "Apache-2.0",
+            "org.opencontainers.image.source": "https://github.com/swagger-api/swagger-ui",
+            "org.opencontainers.image.url": "docker.swagger.io/swaggerapi/swagger-ui",
+            "wow.app": "dev_pegxit",
+            "wow.env": "dev",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:994391b80a12eb8480795555781fb2bc3716010f6fa42eb1c011cfc7d6b5d369",
+        "History": [
+            "localhost/dev_pegxit_swagger:latest"
+        ],
+        "Names": [
+            "localhost/dev_pegxit_swagger:latest"
+        ],
+        "Created": 1794347872,
+        "CreatedAt": "2026-11-10T21:57:52Z"
+    },
+    {
+        "Id": "84d343690658ea2ff0bbc9224f5d40223d39279150ba7cbbca911acc6d2724d3",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/dev_pegxit_bacularis@sha256:4427685c69f3d1c3542551a66299ce6c251c26c760b077d6164f9888fa7659ca"
+        ],
+        "Size": 225427899,
+        "SharedSize": 0,
+        "VirtualSize": 225427899,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "maintainer": "Marcin Haba \u003cmarcin.haba@bacula.pl\u003e",
+            "wow.app": "dev_pegxit",
+            "wow.env": "dev",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:4427685c69f3d1c3542551a66299ce6c251c26c760b077d6164f9888fa7659ca",
+        "History": [
+            "localhost/dev_pegxit_bacularis:latest"
+        ],
+        "Names": [
+            "localhost/dev_pegxit_bacularis:latest"
+        ],
+        "Created": 1794347857,
+        "CreatedAt": "2026-11-10T21:57:37Z"
+    },
+    {
+        "Id": "79e555906e35de59d68e9441d5c65136e8746c8a88af08cd2ff494c5127bbbb5",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/dev_pegxit_phpmyadmin@sha256:b980c9a39418f69efd19d8daed096e250e676f683bb1a9f63940daa8ef81e537"
+        ],
+        "Size": 589086916,
+        "SharedSize": 0,
+        "VirtualSize": 589086916,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "org.opencontainers.image.authors": "The phpMyAdmin Team \u003cdevelopers@phpmyadmin.net\u003e",
+            "org.opencontainers.image.description": "Run phpMyAdmin with Alpine, Apache and PHP FPM.",
+            "org.opencontainers.image.documentation": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.licenses": "GPL-2.0-only",
+            "org.opencontainers.image.source": "https://github.com/phpmyadmin/docker.git",
+            "org.opencontainers.image.title": "Official phpMyAdmin Docker image",
+            "org.opencontainers.image.url": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.vendor": "phpMyAdmin",
+            "org.opencontainers.image.version": "5.2.3",
+            "wow.app": "dev_pegxit",
+            "wow.env": "dev",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:b980c9a39418f69efd19d8daed096e250e676f683bb1a9f63940daa8ef81e537",
+        "History": [
+            "localhost/dev_pegxit_phpmyadmin:latest"
+        ],
+        "Names": [
+            "localhost/dev_pegxit_phpmyadmin:latest"
+        ],
+        "Created": 1794347823,
+        "CreatedAt": "2026-11-10T21:57:03Z"
+    },
+    {
+        "Id": "8c22ce8b96c3a5afd314ce3ce3dcba693a44cf57db1e3cebe75797ed6d26f09f",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/dev_pegxit_sso_clear@sha256:df0a0519ca439f24ff844a455ab1e207646739a8560b890a7eb0c14708906ad8"
+        ],
+        "Size": 50358995,
+        "SharedSize": 0,
+        "VirtualSize": 50358995,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "wow.app": "dev_pegxit",
+            "wow.env": "dev",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:df0a0519ca439f24ff844a455ab1e207646739a8560b890a7eb0c14708906ad8",
+        "History": [
+            "localhost/dev_pegxit_sso_clear:latest"
+        ],
+        "Names": [
+            "localhost/dev_pegxit_sso_clear:latest"
+        ],
+        "Created": 1794347780,
+        "CreatedAt": "2026-11-10T21:56:20Z"
+    },
+    {
+        "Id": "bc466950039c71aa90081578c7ad299fe7ae218b9359024fa1478afe3e9bf787",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/dev_pegxit_notes@sha256:91e0d534c0de21de0014803d39615cd5aa0983657bfbc35fca3b8c9ed7c84b4a"
+        ],
+        "Size": 197594899,
+        "SharedSize": 0,
+        "VirtualSize": 197594899,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "wow.app": "dev_pegxit",
+            "wow.env": "dev",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:91e0d534c0de21de0014803d39615cd5aa0983657bfbc35fca3b8c9ed7c84b4a",
+        "History": [
+            "localhost/dev_pegxit_notes:latest"
+        ],
+        "Names": [
+            "localhost/dev_pegxit_notes:latest"
+        ],
+        "Created": 1794347773,
+        "CreatedAt": "2026-11-10T21:56:13Z"
+    },
+    {
+        "Id": "3f9f7b68d2300deb4acba48650f28dec9098ead84cd167a56c0e2bf361f24592",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/golang@sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf",
+            "docker.io/library/golang@sha256:ea30e25680a5470bac02b08bb0e0a735fb75bd0ab7d431b9b95ee0abef362586"
+        ],
+        "Size": 266516173,
+        "SharedSize": 0,
+        "VirtualSize": 266516173,
+        "Labels": null,
+        "Containers": 0,
+        "Digest": "sha256:0a5f7fe796599ff487605987432e7619ae45beeb2fba4c2ce0b907879932aebf",
+        "History": [
+            "docker.io/library/golang:1.27.4-alpine"
+        ],
+        "Names": [
+            "docker.io/library/golang:1.27.4-alpine"
+        ],
+        "Created": 1794334856,
+        "CreatedAt": "2026-11-10T18:20:56Z"
+    },
+    {
+        "Id": "d19c552578dbe0ecd47216e4d0ea60899ee3ef84ae08aa529dbffd4887ea3ecf",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/dev_dailyreview_app@sha256:25f4b9975f8713b818d9427b32ba3d5f03e9f4c2cb059467e13db41efa3e5a44"
+        ],
+        "Size": 216195829,
+        "SharedSize": 0,
+        "VirtualSize": 216195829,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "org.opencontainers.image.description": "Daily Review app (Next.js UI and API) and reminder worker",
+            "org.opencontainers.image.licenses": "AGPL-3.0-or-later",
+            "org.opencontainers.image.source": "https://github.com/UncleJS/application_dailyReview",
+            "org.opencontainers.image.title": "Daily Review",
+            "org.opencontainers.image.vendor": "UncleJS",
+            "wow.app": "dev_dailyreview",
+            "wow.env": "dev",
+            "wow.project": "dailyreview"
+        },
+        "Containers": 2,
+        "Digest": "sha256:25f4b9975f8713b818d9427b32ba3d5f03e9f4c2cb059467e13db41efa3e5a44",
+        "History": [
+            "localhost/dev_dailyreview_app:latest"
+        ],
+        "Names": [
+            "localhost/dev_dailyreview_app:latest"
+        ],
+        "Created": 1794305724,
+        "CreatedAt": "2026-11-10T10:15:24Z"
+    },
+    {
+        "Id": "e3dc6c252775132be28da15bf8034d74511147363aa281c361457f9a5ecf0dc2",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/prod_pegxit_swagger@sha256:c14cce67a2d695f4bca6057a09033e88942e6c082617b961c8754d773246a913"
+        ],
+        "Size": 114305629,
+        "SharedSize": 0,
+        "VirtualSize": 114305629,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "maintainer": "char0n",
+            "wow.app": "prod_pegxit",
+            "wow.env": "prod",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:c14cce67a2d695f4bca6057a09033e88942e6c082617b961c8754d773246a913",
+        "History": [
+            "localhost/prod_pegxit_swagger:latest"
+        ],
+        "Names": [
+            "localhost/prod_pegxit_swagger:latest"
+        ],
+        "Created": 1794259420,
+        "CreatedAt": "2026-11-09T21:23:40Z"
+    },
+    {
+        "Id": "6fc4ce1903690a8dba35872008570757ca826f8647fcaac0a17bc97da6db371c",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/prod_pegxit_bacularis@sha256:9554591d572f2b029c7915a210a7aec82b581102cc4e1513a910a366b8251c3d"
+        ],
+        "Size": 231450336,
+        "SharedSize": 0,
+        "VirtualSize": 231450336,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "maintainer": "Marcin Haba \u003cmarcin.haba@bacula.pl\u003e",
+            "wow.app": "prod_pegxit",
+            "wow.env": "prod",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:9554591d572f2b029c7915a210a7aec82b581102cc4e1513a910a366b8251c3d",
+        "History": [
+            "localhost/prod_pegxit_bacularis:latest"
+        ],
+        "Names": [
+            "localhost/prod_pegxit_bacularis:latest"
+        ],
+        "Created": 1794259415,
+        "CreatedAt": "2026-11-09T21:23:35Z"
+    },
+    {
+        "Id": "ac1fff2557b3f0b8076f7992c91fb3caf97e58b30dad245456ecaecc4b8a27e4",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/prod_pegxit_phpmyadmin@sha256:e69529b64655105dea90e12a594b57396cbf44fd57432dea6bb731c658dd8153"
+        ],
+        "Size": 589086858,
+        "SharedSize": 0,
+        "VirtualSize": 589086858,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "org.opencontainers.image.authors": "The phpMyAdmin Team \u003cdevelopers@phpmyadmin.net\u003e",
+            "org.opencontainers.image.description": "Run phpMyAdmin with Alpine, Apache and PHP FPM.",
+            "org.opencontainers.image.documentation": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.licenses": "GPL-2.0-only",
+            "org.opencontainers.image.source": "https://github.com/phpmyadmin/docker.git",
+            "org.opencontainers.image.title": "Official phpMyAdmin Docker image",
+            "org.opencontainers.image.url": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.vendor": "phpMyAdmin",
+            "org.opencontainers.image.version": "5.2.3",
+            "wow.app": "prod_pegxit",
+            "wow.env": "prod",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:e69529b64655105dea90e12a594b57396cbf44fd57432dea6bb731c658dd8153",
+        "History": [
+            "localhost/prod_pegxit_phpmyadmin:latest"
+        ],
+        "Names": [
+            "localhost/prod_pegxit_phpmyadmin:latest"
+        ],
+        "Created": 1794259406,
+        "CreatedAt": "2026-11-09T21:23:26Z"
+    },
+    {
+        "Id": "3927908df0f4a96eead2ee7c9a9d683a5ff8a2d83bb818c4c5195d955c24a56f",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/prod_pegxit_sso_clear@sha256:9cc7f8940a0807038475ca188420e18607bbcb43ba6d469b1476cd77d7e481b5"
+        ],
+        "Size": 51213078,
+        "SharedSize": 0,
+        "VirtualSize": 51213078,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "wow.app": "prod_pegxit",
+            "wow.env": "prod",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:9cc7f8940a0807038475ca188420e18607bbcb43ba6d469b1476cd77d7e481b5",
+        "History": [
+            "localhost/prod_pegxit_sso_clear:latest"
+        ],
+        "Names": [
+            "localhost/prod_pegxit_sso_clear:latest"
+        ],
+        "Created": 1794259406,
+        "CreatedAt": "2026-11-09T21:23:26Z"
+    },
+    {
+        "Id": "4674f1f7e137175d4392426e47d3f1d665281c1b696a96d7f242dc8d82ea5009",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/prod_pegxit_notes@sha256:3c68325c289ef6386315b9cb30b947c404e87006a1bd0625affb38b7e2e6c0b2"
+        ],
+        "Size": 221556996,
+        "SharedSize": 0,
+        "VirtualSize": 221556996,
+        "Labels": {
+            "io.buildah.version": "1.43.5",
+            "wow.app": "prod_pegxit",
+            "wow.env": "prod",
+            "wow.project": "pegxit"
+        },
+        "Containers": 1,
+        "Digest": "sha256:3c68325c289ef6386315b9cb30b947c404e87006a1bd0625affb38b7e2e6c0b2",
+        "History": [
+            "localhost/prod_pegxit_notes:latest"
+        ],
+        "Names": [
+            "localhost/prod_pegxit_notes:latest"
+        ],
+        "Created": 1794259404,
+        "CreatedAt": "2026-11-09T21:23:24Z"
+    },
+    {
+        "Id": "1390db6b01a8b0c865b157c7f036b0772534418b1701f598737de546d208b6e4",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/nginx@sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311",
+            "docker.io/library/nginx@sha256:bb8f722b4be005fcd7827816a136ab779fd40185d85b5171be915cc7fc0575c7"
+        ],
+        "Size": 63726543,
+        "SharedSize": 0,
+        "VirtualSize": 63726543,
+        "Labels": {
+            "maintainer": "NGINX Docker Maintainers \u003cdocker-maint@nginx.com\u003e"
+        },
+        "Containers": 0,
+        "Digest": "sha256:583b7f2fce1cdb8da5ad5c39ebd3c33b98b87d493190e548bdee1fa8c619c311",
+        "History": [
+            "docker.io/library/nginx:1.30-alpine"
+        ],
+        "Names": [
+            "docker.io/library/nginx:1.30-alpine"
+        ],
+        "Created": 1793908528,
+        "CreatedAt": "2026-11-05T19:55:28Z"
+    },
+    {
+        "Id": "e01e5017b0626d55cba2c8958213824928fae489499a7b421c00d98f2dd8bc36",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/node@sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8",
+            "docker.io/library/node@sha256:ec318aabf188af4e5488847eea4b24452650b9917140563e140762526a37f1df"
+        ],
+        "Size": 174546075,
+        "SharedSize": 0,
+        "VirtualSize": 174546075,
+        "Labels": null,
+        "Containers": 1,
+        "Digest": "sha256:a34ab6d7f6f4813f4d0c5469d74685604b962fbdbf5793a7bc7b4998ecb867c8",
+        "History": [
+            "docker.io/library/node:24-alpine"
+        ],
+        "Names": [
+            "docker.io/library/node:24-alpine"
+        ],
+        "Created": 1793906717,
+        "CreatedAt": "2026-11-05T19:25:17Z"
+    },
+    {
+        "Id": "d848e658dbc9653fc3fbe2fc5ffce860a508a62cf6351027a9336e9a3bcb2e21",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/traefik@sha256:e15b8921020b4fd81de5746b170dfceec221d2450711449f6427e4692881511a",
+            "docker.io/library/traefik@sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a"
+        ],
+        "Size": 192398398,
+        "SharedSize": 0,
+        "VirtualSize": 192398398,
+        "Labels": {
+            "org.opencontainers.image.description": "A modern reverse-proxy",
+            "org.opencontainers.image.documentation": "https://docs.traefik.io",
+            "org.opencontainers.image.source": "https://github.com/traefik/traefik",
+            "org.opencontainers.image.title": "Traefik",
+            "org.opencontainers.image.url": "https://traefik.io",
+            "org.opencontainers.image.vendor": "Traefik Labs",
+            "org.opencontainers.image.version": "v3.7.17"
+        },
+        "Containers": 1,
+        "Digest": "sha256:f4bb143d1135a579b630ed491e17ec50f6f7c9c6a30585ff3d385471d2a86f5a",
+        "History": [
+            "docker.io/library/traefik:v3.7"
+        ],
+        "Names": [
+            "docker.io/library/traefik:v3.7"
+        ],
+        "Created": 1793905895,
+        "CreatedAt": "2026-11-05T19:11:35Z"
+    },
+    {
+        "Id": "aac5ed9e090c8b3e134bf1dcf3f9fe0787a29cecdf7867de8b53b5d8abc3eef2",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/postgres@sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac",
+            "docker.io/library/postgres@sha256:4717f90960a225c2d1c5dac50508c401230f693ff626e06e84e6db0a68ded508"
+        ],
+        "Size": 300053174,
+        "SharedSize": 0,
+        "VirtualSize": 300053174,
+        "Labels": null,
+        "Containers": 3,
+        "Digest": "sha256:3540c0362c809df084ffac0ae69fe794515f9de92692f02178bcdce0ef0302ac",
+        "History": [
+            "docker.io/library/postgres:17-alpine"
+        ],
+        "Names": [
+            "docker.io/library/postgres:17-alpine"
+        ],
+        "Created": 1793905787,
+        "CreatedAt": "2026-11-05T19:09:47Z"
+    },
+    {
+        "Id": "3ea06e4cb95e726ea6c6cc4377570ac4c4050d78710004cbd631ca809daf7e8e",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/alpine@sha256:0f49f331d9212aff11b932863be4eb01cdf962969aa86dab7d1ee21ac6f5f52b",
+            "docker.io/library/alpine@sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf"
+        ],
+        "Size": 8725601,
+        "SharedSize": 0,
+        "VirtualSize": 8725601,
+        "Labels": null,
+        "Containers": 0,
+        "Digest": "sha256:f59abe656b692d901e184be3445e084786602108599d2a51d229c0f5a48c71bf",
+        "History": [
+            "docker.io/library/alpine:3.24"
+        ],
+        "Names": [
+            "docker.io/library/alpine:3.24"
+        ],
+        "Created": 1793901628,
+        "CreatedAt": "2026-11-05T18:00:28Z"
+    },
+    {
+        "Id": "1e852aa04722ebea2e55e32c105d813a2a0e690d197daa093164958b66334533",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "quay.io/oauth2-proxy/oauth2-proxy@sha256:01da265f8e371e6d3043b97829e171f3e4d53f9dc3817be15fb4fc29c92fe2a6",
+            "quay.io/oauth2-proxy/oauth2-proxy@sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048"
+        ],
+        "Size": 46765337,
+        "SharedSize": 0,
+        "VirtualSize": 46765337,
+        "Labels": {
+            "org.opencontainers.image.description": "A reverse proxy that provides authentication with Google, Azure, OpenID Connect and many more identity providers.",
+            "org.opencontainers.image.documentation": "https://oauth2-proxy.github.io/oauth2-proxy/",
+            "org.opencontainers.image.licenses": "MIT",
+            "org.opencontainers.image.source": "https://github.com/oauth2-proxy/oauth2-proxy",
+            "org.opencontainers.image.title": "oauth2-proxy",
+            "org.opencontainers.image.url": "https://quay.io/oauth2-proxy/oauth2-proxy",
+            "org.opencontainers.image.version": "v7.15.6"
+        },
+        "Containers": 2,
+        "Digest": "sha256:c3415e8660af553f5e18f5d90db050614c02493c0ac6260ac59442f6d9b12048",
+        "History": [
+            "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6"
+        ],
+        "Names": [
+            "quay.io/oauth2-proxy/oauth2-proxy:v7.15.6"
+        ],
+        "Created": 1793892002,
+        "CreatedAt": "2026-11-05T15:20:02Z"
+    },
+    {
+        "Id": "44538f24a868e530d65da12aa2bdf5a4daf210b5fc70e7453f0a6c575c30282f",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/phpmyadmin@sha256:4c66b5febde9207f70360fcedf93d58f7050e1f4bfda44398c630e8f14fd6f3f",
+            "docker.io/library/phpmyadmin@sha256:f54a37b908b26caa7032c4eb0c7f3495fdd90208a06eed9c4b2c8e691dd1662c"
+        ],
+        "Size": 589092311,
+        "SharedSize": 0,
+        "VirtualSize": 589092311,
+        "Labels": {
+            "org.opencontainers.image.authors": "The phpMyAdmin Team \u003cdevelopers@phpmyadmin.net\u003e",
+            "org.opencontainers.image.description": "Run phpMyAdmin with Alpine, Apache and PHP FPM.",
+            "org.opencontainers.image.documentation": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.licenses": "GPL-2.0-only",
+            "org.opencontainers.image.source": "https://github.com/phpmyadmin/docker.git",
+            "org.opencontainers.image.title": "Official phpMyAdmin Docker image",
+            "org.opencontainers.image.url": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.vendor": "phpMyAdmin",
+            "org.opencontainers.image.version": "5.2.3"
+        },
+        "Containers": 1,
+        "Digest": "sha256:f54a37b908b26caa7032c4eb0c7f3495fdd90208a06eed9c4b2c8e691dd1662c",
+        "History": [
+            "docker.io/library/phpmyadmin:5.2"
+        ],
+        "Names": [
+            "docker.io/library/phpmyadmin:5.2"
+        ],
+        "Created": 1793867089,
+        "CreatedAt": "2026-11-05T08:24:49Z"
+    },
+    {
+        "Id": "c0e8df9380519cf514d5fbb5aeaa7aa5de5f32c50330badcadc05cdabaae5566",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/python@sha256:48d884813cf44e927cf64c5529dd630dd3b18338c6dc727991eef9b71e934a20",
+            "docker.io/library/python@sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90"
+        ],
+        "Size": 122506313,
+        "SharedSize": 0,
+        "VirtualSize": 122506313,
+        "Labels": null,
+        "Containers": 0,
+        "Digest": "sha256:e48f59cdba69a3cbd9ed2cf0f348d90d45a8d350d98134cf1070bc106ee9ed90",
+        "History": [
+            "docker.io/library/python:3.13-slim"
+        ],
+        "Names": [
+            "docker.io/library/python:3.13-slim"
+        ],
+        "Created": 1793865725,
+        "CreatedAt": "2026-11-05T08:02:05Z"
+    },
+    {
+        "Id": "2ba3002e5efba69d69b5b04500045a899a99c0f11c692d6cbbefd3f672843a03",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/phpmyadmin@sha256:e97b771515ecfb8f23cc6e0e11f4718cb76d7a72df7c414f2c20f92e70ee62ed",
+            "docker.io/library/phpmyadmin@sha256:fb0cb638f7d1c2529407921d86679b2b2faf5bb8542314821e9f16e7e3d2954f"
+        ],
+        "Size": 589092323,
+        "SharedSize": 0,
+        "VirtualSize": 589092323,
+        "Labels": {
+            "org.opencontainers.image.authors": "The phpMyAdmin Team \u003cdevelopers@phpmyadmin.net\u003e",
+            "org.opencontainers.image.description": "Run phpMyAdmin with Alpine, Apache and PHP FPM.",
+            "org.opencontainers.image.documentation": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.licenses": "GPL-2.0-only",
+            "org.opencontainers.image.source": "https://github.com/phpmyadmin/docker.git",
+            "org.opencontainers.image.title": "Official phpMyAdmin Docker image",
+            "org.opencontainers.image.url": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.vendor": "phpMyAdmin",
+            "org.opencontainers.image.version": "5.2.3"
+        },
+        "Containers": 1,
+        "Digest": "sha256:fb0cb638f7d1c2529407921d86679b2b2faf5bb8542314821e9f16e7e3d2954f",
+        "History": [
+            "docker.io/library/phpmyadmin:5",
+            "docker.io/library/phpmyadmin:5.2",
+            "docker.io/library/phpmyadmin:latest"
+        ],
+        "Names": [
+            "docker.io/library/phpmyadmin:latest",
+            "docker.io/library/phpmyadmin:5"
+        ],
+        "Created": 1793154018,
+        "CreatedAt": "2026-10-28T02:20:18Z"
+    },
+    {
+        "Id": "2ba3002e5efba69d69b5b04500045a899a99c0f11c692d6cbbefd3f672843a03",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/phpmyadmin@sha256:e97b771515ecfb8f23cc6e0e11f4718cb76d7a72df7c414f2c20f92e70ee62ed",
+            "docker.io/library/phpmyadmin@sha256:fb0cb638f7d1c2529407921d86679b2b2faf5bb8542314821e9f16e7e3d2954f"
+        ],
+        "Size": 589092323,
+        "SharedSize": 0,
+        "VirtualSize": 589092323,
+        "Labels": {
+            "org.opencontainers.image.authors": "The phpMyAdmin Team \u003cdevelopers@phpmyadmin.net\u003e",
+            "org.opencontainers.image.description": "Run phpMyAdmin with Alpine, Apache and PHP FPM.",
+            "org.opencontainers.image.documentation": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.licenses": "GPL-2.0-only",
+            "org.opencontainers.image.source": "https://github.com/phpmyadmin/docker.git",
+            "org.opencontainers.image.title": "Official phpMyAdmin Docker image",
+            "org.opencontainers.image.url": "https://github.com/phpmyadmin/docker#readme",
+            "org.opencontainers.image.vendor": "phpMyAdmin",
+            "org.opencontainers.image.version": "5.2.3"
+        },
+        "Containers": 1,
+        "Digest": "sha256:fb0cb638f7d1c2529407921d86679b2b2faf5bb8542314821e9f16e7e3d2954f",
+        "History": [
+            "docker.io/library/phpmyadmin:5",
+            "docker.io/library/phpmyadmin:5.2",
+            "docker.io/library/phpmyadmin:latest"
+        ],
+        "Names": [
+            "docker.io/library/phpmyadmin:latest",
+            "docker.io/library/phpmyadmin:5"
+        ],
+        "Created": 1793154018,
+        "CreatedAt": "2026-10-28T02:20:18Z"
+    },
+    {
+        "Id": "2215e9af96633257b5b4151123d4f77757b8b005d2922df21951e121267a66b5",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/mariadb@sha256:71541e69e0a1fbec2fa57d6b3b30d751c7847ca77ce66f5af4ffff48060c37c8",
+            "docker.io/library/mariadb@sha256:d46e102fa8b9b72bfcdeb56f9dd538742092119dc8b11f31fe662605cd234cd9"
+        ],
+        "Size": 339321769,
+        "SharedSize": 0,
+        "VirtualSize": 339321769,
+        "Labels": {
+            "org.opencontainers.image.authors": "MariaDB Community",
+            "org.opencontainers.image.base.name": "docker.io/library/ubuntu:noble",
+            "org.opencontainers.image.description": "MariaDB Database for relational SQL",
+            "org.opencontainers.image.documentation": "https://hub.docker.com/_/mariadb/",
+            "org.opencontainers.image.licenses": "GPL-2.0",
+            "org.opencontainers.image.source": "https://github.com/MariaDB/mariadb-docker",
+            "org.opencontainers.image.title": "MariaDB Database",
+            "org.opencontainers.image.url": "https://github.com/MariaDB/mariadb-docker",
+            "org.opencontainers.image.vendor": "MariaDB Community",
+            "org.opencontainers.image.version": "12.3.3"
+        },
+        "Containers": 4,
+        "Digest": "sha256:d46e102fa8b9b72bfcdeb56f9dd538742092119dc8b11f31fe662605cd234cd9",
+        "History": [
+            "docker.io/library/mariadb:12.3"
+        ],
+        "Names": [
+            "docker.io/library/mariadb:12.3"
+        ],
+        "Created": 1793057098,
+        "CreatedAt": "2026-10-26T23:24:58Z"
+    },
+    {
+        "Id": "0f2506b4b989879f5e004ba606b1d6711d467dee12be80c81799dd046fcc753c",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/mariadb@sha256:8a4a99eff981d95c3ab12d019b82fe59725fb7761f1f9a5f155bc3f025528f4f",
+            "docker.io/library/mariadb@sha256:c4124d1afa875e47f2892edf26b482fa54f796e2f342d3717a04ca091a22a9bd"
+        ],
+        "Size": 334479778,
+        "SharedSize": 0,
+        "VirtualSize": 334479778,
+        "Labels": {
+            "org.opencontainers.image.authors": "MariaDB Community",
+            "org.opencontainers.image.base.name": "docker.io/library/ubuntu:noble",
+            "org.opencontainers.image.description": "MariaDB Database for relational SQL",
+            "org.opencontainers.image.documentation": "https://hub.docker.com/_/mariadb/",
+            "org.opencontainers.image.licenses": "GPL-2.0",
+            "org.opencontainers.image.source": "https://github.com/MariaDB/mariadb-docker",
+            "org.opencontainers.image.title": "MariaDB Database",
+            "org.opencontainers.image.url": "https://github.com/MariaDB/mariadb-docker",
+            "org.opencontainers.image.vendor": "MariaDB Community",
+            "org.opencontainers.image.version": "11.8.9"
+        },
+        "Containers": 1,
+        "Digest": "sha256:c4124d1afa875e47f2892edf26b482fa54f796e2f342d3717a04ca091a22a9bd",
+        "History": [
+            "docker.io/library/mariadb:11",
+            "docker.io/library/mariadb:11.8"
+        ],
+        "Names": [
+            "docker.io/library/mariadb:11"
+        ],
+        "Created": 1793057097,
+        "CreatedAt": "2026-10-26T23:24:57Z"
+    },
+    {
+        "Id": "542e2b82c102fa7413c0dcefbdaa7244354b81d4d4318d72ecdce78fc3c1e4b3",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "codeberg.org/forgejo/forgejo@sha256:4eee4e46d5d800f4a1b17f4a218e26a1c644a68307ba6e94511d4926d21143e5",
+            "codeberg.org/forgejo/forgejo@sha256:5d050e6d623e540923ff54b1c0c7acf41c3f9174a6c7ad515cc0c63d703fcd22"
+        ],
+        "Size": 189362283,
+        "SharedSize": 0,
+        "VirtualSize": 189362283,
+        "Labels": {
+            "maintainer": "contact@forgejo.org",
+            "org.opencontainers.image.authors": "Forgejo",
+            "org.opencontainers.image.description": "Forgejo is a self-hosted lightweight software forge. Easy to install and low maintenance, it just does the job.",
+            "org.opencontainers.image.documentation": "https://forgejo.org/download/#container-image",
+            "org.opencontainers.image.licenses": "GPL-3.0-or-later",
+            "org.opencontainers.image.source": "https://codeberg.org/forgejo/forgejo",
+            "org.opencontainers.image.title": "Forgejo. Beyond coding. We forge.",
+            "org.opencontainers.image.url": "https://forgejo.org",
+            "org.opencontainers.image.vendor": "Forgejo",
+            "org.opencontainers.image.version": "15.0.11"
+        },
+        "Containers": 1,
+        "Digest": "sha256:5d050e6d623e540923ff54b1c0c7acf41c3f9174a6c7ad515cc0c63d703fcd22",
+        "History": [
+            "codeberg.org/forgejo/forgejo:15"
+        ],
+        "Names": [
+            "codeberg.org/forgejo/forgejo:15"
+        ],
+        "Created": 1793029512,
+        "CreatedAt": "2026-10-26T15:45:12Z"
+    },
+    {
+        "Id": "32dd380d0e766ff6a8100935f957b27574bd6af349832e1f0780c99f963b0204",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "ghcr.io/goauthentik/server@sha256:602227a86455d6772e3d16b7d852713c4f864f40df5df894abd1285bb53979a5",
+            "ghcr.io/goauthentik/server@sha256:6b924afb97053a27ca3f42f006c920464fb77763558c72219019365db191827b"
+        ],
+        "Size": 1361576654,
+        "SharedSize": 0,
+        "VirtualSize": 1361576654,
+        "Labels": {
+            "org.opencontainers.image.authors": "Authentik Security Inc.",
+            "org.opencontainers.image.description": "goauthentik.io Main server image, see https://goauthentik.io for more info.",
+            "org.opencontainers.image.documentation": "https://docs.goauthentik.io",
+            "org.opencontainers.image.licenses": "https://github.com/goauthentik/authentik/blob/main/LICENSE",
+            "org.opencontainers.image.revision": "",
+            "org.opencontainers.image.source": "https://github.com/goauthentik/authentik",
+            "org.opencontainers.image.title": "authentik server image",
+            "org.opencontainers.image.url": "https://goauthentik.io",
+            "org.opencontainers.image.vendor": "Authentik Security Inc.",
+            "org.opencontainers.image.version": "2026.8.5"
+        },
+        "Containers": 4,
+        "Digest": "sha256:602227a86455d6772e3d16b7d852713c4f864f40df5df894abd1285bb53979a5",
+        "History": [
+            "ghcr.io/goauthentik/server:2026.8"
+        ],
+        "Names": [
+            "ghcr.io/goauthentik/server:2026.8"
+        ],
+        "Created": 1792582296,
+        "CreatedAt": "2026-10-21T11:31:36Z"
+    },
+    {
+        "Id": "919b411e88198dfeb4348bf1df8c57690a19546e169524c1900e50efd2c16b96",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/semaphoreui/semaphore@sha256:008dacd9f1adbd92e8a048f1786ae1dd9bed2a352aca2eb30b9837de5706e7f7",
+            "docker.io/semaphoreui/semaphore@sha256:426816c986ccf96283a23e27338cc84a7ee92856f9ce62c696861cf559cf6e26"
+        ],
+        "Size": 1039452738,
+        "SharedSize": 0,
+        "VirtualSize": 1039452738,
+        "Labels": {
+            "maintainer": "Semaphore UI \u003csupport@semaphoreui.com\u003e",
+            "org.opencontainers.image.created": "2026-10-19T06:34:05.511Z",
+            "org.opencontainers.image.description": "Modern UI and powerful API for Ansible, Terraform/OpenTofu/Terragrunt, PowerShell and other DevOps tools.",
+            "org.opencontainers.image.licenses": "MIT",
+            "org.opencontainers.image.revision": "f8cefe62da4d40e536323e3dd936eb2e04e82b1a",
+            "org.opencontainers.image.source": "https://github.com/semaphoreui/semaphore",
+            "org.opencontainers.image.title": "semaphore",
+            "org.opencontainers.image.url": "https://github.com/semaphoreui/semaphore",
+            "org.opencontainers.image.vendor": "SemaphoreUI",
+            "org.opencontainers.image.version": "v2.19.17"
+        },
+        "Containers": 2,
+        "Digest": "sha256:008dacd9f1adbd92e8a048f1786ae1dd9bed2a352aca2eb30b9837de5706e7f7",
+        "History": [
+            "docker.io/semaphoreui/semaphore:v2.19.17"
+        ],
+        "Names": [
+            "docker.io/semaphoreui/semaphore:v2.19.17"
+        ],
+        "Created": 1792392027,
+        "CreatedAt": "2026-10-19T06:40:27Z"
+    },
+    {
+        "Id": "3e409fb3109dd98f7e8b8c1f4b2f85f106d032722d426e92cbac5ccc5fc1cac3",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "localhost/bookmark-api@sha256:c206975feeb6885a543bffb3f55ab123bc79f786e0c5e02cef4a589122d557bf"
+        ],
+        "Size": 440877521,
+        "SharedSize": 0,
+        "VirtualSize": 440877521,
+        "Labels": {
+            "io.buildah.version": "1.43.4",
+            "org.opencontainers.image.created": "2026-09-05T05:58:20.106Z",
+            "org.opencontainers.image.description": "Incredibly fast JavaScript runtime, bundler, test runner, and package manager – all in one",
+            "org.opencontainers.image.licenses": "NOASSERTION",
+            "org.opencontainers.image.revision": "744846f844374847c902b5e7fd59b4342a51ef99",
+            "org.opencontainers.image.source": "https://github.com/oven-sh/bun",
+            "org.opencontainers.image.title": "bun",
+            "org.opencontainers.image.url": "https://github.com/oven-sh/bun",
+            "org.opencontainers.image.version": "1.4.2"
+        },
+        "Containers": 1,
+        "Digest": "sha256:c206975feeb6885a543bffb3f55ab123bc79f786e0c5e02cef4a589122d557bf",
+        "History": [
+            "localhost/bookmark-api:latest"
+        ],
+        "Names": [
+            "localhost/bookmark-api:latest"
+        ],
+        "Created": 1790374623,
+        "CreatedAt": "2026-09-25T22:17:03Z"
+    },
+    {
+        "Id": "b664d3d749dbe23ef8d011ba0fd7b57b9a15c920f7076003e879b07322101d94",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/apache/superset@sha256:16b50bbef6648912a79e3293d418fefa743ce555d36c5af6b85d859119ed7f88",
+            "docker.io/apache/superset@sha256:8b0426ef41beba328549e45371ea181f1c6761a871f167565cdab33c76057fe1"
+        ],
+        "Size": 889168755,
+        "SharedSize": 0,
+        "VirtualSize": 889168755,
+        "Labels": {
+            "base": "3.10-slim-bookworm",
+            "build_actor": "rusackas",
+            "build_trigger": "6.1.0",
+            "sha": "c83fb2bb1dcfac41ac51bcebd82471f4a7180d18",
+            "target": "lean",
+            "version": "6.1.0"
+        },
+        "Containers": 0,
+        "Digest": "sha256:16b50bbef6648912a79e3293d418fefa743ce555d36c5af6b85d859119ed7f88",
+        "History": [
+            "docker.io/apache/superset:6.1.0"
+        ],
+        "Names": [
+            "docker.io/apache/superset:6.1.0"
+        ],
+        "Created": 1788761470,
+        "CreatedAt": "2026-09-07T06:11:10Z"
+    },
+    {
+        "Id": "07d6e65bb14b257e518eb70088f0c6826c86ff6185538bdb946bcda8e211d03b",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/golang@sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59",
+            "docker.io/library/golang@sha256:78c9e40f10516d7070156948a1747347cc5093022f06deeff3c9decd5faa3af7"
+        ],
+        "Size": 227648979,
+        "SharedSize": 0,
+        "VirtualSize": 227648979,
+        "Labels": null,
+        "Containers": 1,
+        "Digest": "sha256:1ae0735f00daffa3aaf1363a5184c0d2dc55c78e3db4ec70241cdac97bf84b59",
+        "History": [
+            "docker.io/library/golang:1.25-alpine"
+        ],
+        "Names": [
+            "docker.io/library/golang:1.25-alpine"
+        ],
+        "Created": 1787161788,
+        "CreatedAt": "2026-08-19T17:49:48Z"
+    },
+    {
+        "Id": "ff8877338069e690053302ba9a8d8eeb47259467774ea90826f77a32e787a488",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "docker.io/library/traefik@sha256:2cd5cc75530c8d07ae0587c743d23eb30cae2436d07017a5ff78498b1a43d09f",
+            "docker.io/library/traefik@sha256:8884ac1939c29f829857dd35229aec4d070a9bd8551c56aee9b81e9df137512e"
+        ],
+        "Size": 224881071,
+        "SharedSize": 0,
+        "VirtualSize": 224881071,
+        "Labels": {
+            "org.opencontainers.image.description": "A modern reverse-proxy",
+            "org.opencontainers.image.documentation": "https://docs.traefik.io",
+            "org.opencontainers.image.source": "https://github.com/traefik/traefik",
+            "org.opencontainers.image.title": "Traefik",
+            "org.opencontainers.image.url": "https://traefik.io",
+            "org.opencontainers.image.vendor": "Traefik Labs",
+            "org.opencontainers.image.version": "v3.3.7"
+        },
+        "Containers": 1,
+        "Digest": "sha256:2cd5cc75530c8d07ae0587c743d23eb30cae2436d07017a5ff78498b1a43d09f",
+        "History": [
+            "docker.io/library/traefik:v3.3"
+        ],
+        "Names": [
+            "docker.io/library/traefik:v3.3"
+        ],
+        "Created": 1746435221,
+        "CreatedAt": "2025-05-05T08:53:41Z"
+    },
+    {
+        "Id": "5d2da222f0ee6502a04a3a2bc39b4079464afd6e5827c8b98c62c3cf63c2cd51",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "codeberg.org/forgejo/forgejo@sha256:8b1e4d220c23813423b91bc8715c01004679ad154a045200503c523946fa9ae7",
+            "codeberg.org/forgejo/forgejo@sha256:99b6c15a1bc98e623103a83a04023662a93fd035dac4f0a856d781afa9d71095"
+        ],
+        "Size": 168823400,
+        "SharedSize": 0,
+        "VirtualSize": 168823400,
+        "Labels": {
+            "maintainer": "contact@forgejo.org",
+            "org.opencontainers.image.authors": "Forgejo",
+            "org.opencontainers.image.description": "Forgejo is a self-hosted lightweight software forge. Easy to install and low maintenance, it just does the job.",
+            "org.opencontainers.image.documentation": "https://forgejo.org/download/#container-image",
+            "org.opencontainers.image.licenses": "GPL-3.0-or-later",
+            "org.opencontainers.image.source": "https://codeberg.org/forgejo/forgejo",
+            "org.opencontainers.image.title": "Forgejo. Beyond coding. We forge.",
+            "org.opencontainers.image.url": "https://forgejo.org",
+            "org.opencontainers.image.vendor": "Forgejo",
+            "org.opencontainers.image.version": "10.0.3"
+        },
+        "Containers": 1,
+        "Digest": "sha256:99b6c15a1bc98e623103a83a04023662a93fd035dac4f0a856d781afa9d71095",
+        "History": [
+            "codeberg.org/forgejo/forgejo:10"
+        ],
+        "Names": [
+            "codeberg.org/forgejo/forgejo:10"
+        ],
+        "Created": 1742714129,
+        "CreatedAt": "2025-03-23T07:15:29Z"
+    },
+    {
+        "Id": "821f2581a1fb71cd4bc7de9562e13035b4f7670d6faed042139431af23f2bf61",
+        "ParentId": "",
+        "RepoTags": null,
+        "RepoDigests": [
+            "quay.io/oauth2-proxy/oauth2-proxy@sha256:543e19accc96055a00f42ed93525ae04008bea3d7debe1d912096f8f20978033",
+            "quay.io/oauth2-proxy/oauth2-proxy@sha256:d62e2d81c6f5048f652f67c302083be1272c181b971fad80e5a30ebe2b8b75d8"
+        ],
+        "Size": 36627588,
+        "SharedSize": 0,
+        "VirtualSize": 36627588,
+        "Labels": {
+            "org.opencontainers.image.description": "A reverse proxy that provides authentication with Google, Azure, OpenID Connect and many more identity providers.",
+            "org.opencontainers.image.documentation": "https://oauth2-proxy.github.io/oauth2-proxy/",
+            "org.opencontainers.image.licenses": "MIT",
+            "org.opencontainers.image.source": "https://github.com/oauth2-proxy/oauth2-proxy",
+            "org.opencontainers.image.title": "oauth2-proxy",
+            "org.opencontainers.image.url": "https://quay.io/oauth2-proxy/oauth2-proxy",
+            "org.opencontainers.image.version": "v7.8.1"
+        },
+        "Containers": 2,
+        "Digest": "sha256:d62e2d81c6f5048f652f67c302083be1272c181b971fad80e5a30ebe2b8b75d8",
+        "History": [
+            "quay.io/oauth2-proxy/oauth2-proxy:v7.8.1"
+        ],
+        "Names": [
+            "quay.io/oauth2-proxy/oauth2-proxy:v7.8.1"
+        ],
+        "Created": 1736941254,
+        "CreatedAt": "2025-01-15T11:40:54Z"
+    }
+]

@@ -1,0 +1,303 @@
+[
+    {
+        "Cgroup": "user.slice",
+        "Containers": [
+            {
+                "Id": "ac36628e0019c99e818bf5aaa4bc8298aaee49d1e792c5a98bc2ee7bbc68be6d",
+                "Names": "systemd-bookmark-infra",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "d73b76c98376ef32f9667696027ddceeca2d41151b02c1d48ac5af59c3806507",
+                "Names": "bookmark-db",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "66e4ed297b851240af3c9e2b2efc8c1926147d68fbe919f2fe79cf4d0c1fb83d",
+                "Names": "bookmark-pma",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "549cb2949b9a17d17938c8381b3026a5e5a9e44a7eac6362a316f3d68801dc63",
+                "Names": "bookmark-api",
+                "Status": "running",
+                "RestartCount": 0
+            }
+        ],
+        "Created": "2026-11-11T06:24:32.519379159+02:00",
+        "Id": "31ace8b87c6d6a555f5bec6fcfdd29b149c54969bd8eef07157791de5c8af6b5",
+        "InfraId": "ac36628e0019c99e818bf5aaa4bc8298aaee49d1e792c5a98bc2ee7bbc68be6d",
+        "Name": "systemd-bookmark",
+        "Namespace": "",
+        "Networks": [],
+        "Status": "Running",
+        "Labels": {
+            "PODMAN_SYSTEMD_UNIT": "bookmark-pod.service"
+        }
+    },
+    {
+        "Cgroup": "user.slice",
+        "Containers": [
+            {
+                "Id": "29619d69117095977cbee8d0954f494b8a8a4d1d6e128de7e763a053fee94dbe",
+                "Names": "dev_pegxit-infra",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "f25a44e6a39c00869216011a4620affcfbc23fcdedb27ec738b419088f810784",
+                "Names": "dev_pegxit_mariadb",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "8b48fcea28fbc81fcf3a1063f3922ff226d56036b92fbf0848e6b61bf77ab542",
+                "Names": "dev_pegxit_traefik",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "75994f3c09bf38d42d915bcbe0a7d956d7d73c0f79414f771940f9047aef7b68",
+                "Names": "dev_pegxit_postgres",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "f9ec51330ca4d0256202aa65c4b7e5b5337f7ab10e140fe047921d9b0c8c3cf2",
+                "Names": "dev_pegxit_swagger",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "6b0d735f08dfd2f38b5364bf4b4815f4e83cd0976ec5cdaf588295ad733cd82c",
+                "Names": "dev_pegxit_phpmyadmin",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "f7f1b183271c2bcd702ce080c75241e61b5e0c03fac15e6e67adc3bf9af7036c",
+                "Names": "dev_pegxit_notes",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "7ef54749091239a9b3ca835fe11bef0d35749e15e039d006014a743b41261732",
+                "Names": "dev_pegxit_semaphore",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "d4f21d1f79439321a4dfdf3e4a6acc396aa9133086ac28f285ce7688dc6a6986",
+                "Names": "dev_pegxit_forgejo",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "fe64f820ccfcf62391a762fbeb0807a80d1bde218b6c294259f94757bc447271",
+                "Names": "dev_pegxit_idp",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "c60b9584cdf751a95eabd00d985c131c2184b2b4d808bdbbc7e37f0fb650bc56",
+                "Names": "dev_pegxit_bacularis",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "8d957db248e80ac6013486e16fd2d43fb71691e37d18941d5c19a939d2556ca8",
+                "Names": "dev_pegxit_idp_worker",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "cff3c8b54242b095cac47889d5460376b708d70714776732b1df97cd98953868",
+                "Names": "dev_pegxit_oauth2_proxy",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "87b5154cf4df5b42342167057371f4b722594cf5841badd183b8c87f948c0475",
+                "Names": "dev_pegxit_oauth2_proxy_tools",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "8a09d17e72d1e503572c7cf7796c9242a91809ba73d80179ea320843626fee35",
+                "Names": "dev_pegxit_sso_clear",
+                "Status": "running",
+                "RestartCount": 0
+            }
+        ],
+        "Created": "2026-11-11T06:23:38.178463871+02:00",
+        "Id": "201d54f370d17d13681222802c45e85b92080b8ca3775f5fa633120f996fcf06",
+        "InfraId": "29619d69117095977cbee8d0954f494b8a8a4d1d6e128de7e763a053fee94dbe",
+        "Name": "dev_pegxit",
+        "Namespace": "",
+        "Networks": [],
+        "Status": "Running",
+        "Labels": {
+            "PODMAN_SYSTEMD_UNIT": "dev_pegxit-pod.service",
+            "wow.app": "dev_pegxit",
+            "wow.env": "dev",
+            "wow.project": "pegxit",
+            "wow.public-host": "192.168.10.41"
+        }
+    },
+    {
+        "Cgroup": "user.slice",
+        "Containers": [
+            {
+                "Id": "83671f785abc090c0a852a3c40b185a6952eae0d51a854e4abf477febfa63fda",
+                "Names": "prod_pegxit-infra",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "92c474bf14221c82e0b6e8a8571929f2682f9ef822cc2b251a8df4197cae8b77",
+                "Names": "prod_pegxit_forgejo",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "d8885c8c1782347afb1ab1bfa8a19ca902a5afdc3159c56d01bb25daf67721e3",
+                "Names": "prod_pegxit_postgres",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "7f904dd5d3654bbd72a02577665132940b394472b7142d68dbc3c6701338cbf4",
+                "Names": "prod_pegxit_traefik",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "af6b6fb6ccd14dd65ef4837baba40418b00b84fab994f3d070ad321f94c2c408",
+                "Names": "prod_pegxit_notes",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "9f8f1bd9a4e8e4c0a1a76aed857a206289cdc52b05e496bd0966852a986c0a02",
+                "Names": "prod_pegxit_mariadb",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "dcaf52637003f3b48d87955151e99105407ff231674975fa69e12c7eea00f69f",
+                "Names": "prod_pegxit_sso_clear",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "4dbbe6f1df7b998a1f10de4a6773f1ee45fc155a1119f546ae7063f4c8c24eed",
+                "Names": "prod_pegxit_idp_worker",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "b85354a41fd017437cc6b2d6c5212f77ff738f9f0ae62122d4e9287632b7764f",
+                "Names": "prod_pegxit_swagger",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "ab756b3a29f1c8cfaca1894e9aa17c0e799a7cd77a670de94bfa66c4d223fcf8",
+                "Names": "prod_pegxit_phpmyadmin",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "5a512d80dd43123241a2c83cdb849031a5c914dc3048c4292b3a9d530930a4e8",
+                "Names": "prod_pegxit_idp",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "a31cb5f2081190e2fb60d27b9a2edfdfba2966b124a33e59252c89faa7418e5a",
+                "Names": "prod_pegxit_bacularis",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "30261e2c1eff3b66d56cf3ff2d7b7e5a855263b1abe63134b1de4dae24351445",
+                "Names": "prod_pegxit_semaphore",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "2863f9d856ba33726649e553961bf719d84c64915c45ec1a9e7b92be65578a8a",
+                "Names": "prod_pegxit_oauth2_proxy_tools",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "1bd4b70d14e496cba65f099b05983f1396923689d54f9a90241030c742ec1bda",
+                "Names": "prod_pegxit_oauth2_proxy",
+                "Status": "running",
+                "RestartCount": 0
+            }
+        ],
+        "Created": "2026-11-11T06:23:38.064160964+02:00",
+        "Id": "5293838ea3dde421b9c9e6b95ab6c2624137a755e670dc3af496f25ec8a128c7",
+        "InfraId": "83671f785abc090c0a852a3c40b185a6952eae0d51a854e4abf477febfa63fda",
+        "Name": "prod_pegxit",
+        "Namespace": "",
+        "Networks": [],
+        "Status": "Running",
+        "Labels": {
+            "PODMAN_SYSTEMD_UNIT": "prod_pegxit-pod.service",
+            "wow.app": "prod_pegxit",
+            "wow.env": "prod",
+            "wow.project": "pegxit"
+        }
+    },
+    {
+        "Cgroup": "user.slice",
+        "Containers": [
+            {
+                "Id": "5f24a3dae5dccac008bfbe5fb7be8822d70108df99a594dc3851593ecce82d36",
+                "Names": "3c9328149aa9-infra",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "8fb5546f61cbf59bfb35dd024b572d4050d6b65731dd5af1295bacfbebf5c8fc",
+                "Names": "superset_postgres",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "e6834151341a3612fddda294120ff13ff3bf4afbb89553b95bb51ea14e15a300",
+                "Names": "superset_mariadb",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "5f624d0be60a730eb02aecafeeb9b71a3fa23fadef016306097feb3b4dd03ff5",
+                "Names": "superset_phpmyadmin",
+                "Status": "running",
+                "RestartCount": 0
+            },
+            {
+                "Id": "ce8507dc6f94e4f69f6a0246c3228304e234951d8b5edd26ad25587363ecbe89",
+                "Names": "superset_app",
+                "Status": "running",
+                "RestartCount": 0
+            }
+        ],
+        "Created": "2026-11-11T00:52:30.675573381+02:00",
+        "Id": "3c9328149aa9813baa06f9d14387a3559fd576278b4be756140dfceb4acd923e",
+        "InfraId": "5f24a3dae5dccac008bfbe5fb7be8822d70108df99a594dc3851593ecce82d36",
+        "Name": "superset",
+        "Namespace": "",
+        "Networks": [],
+        "Status": "Running",
+        "Labels": {
+            "app": "superset-elections"
+        }
+    }
+]

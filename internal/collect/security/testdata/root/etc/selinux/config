@@ -1,0 +1,4 @@
+# This file controls the state of SELinux
+SELINUX=enforcing
+# comment
+SELINUXTYPE=targeted
