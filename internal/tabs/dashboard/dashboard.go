@@ -65,8 +65,11 @@ func (t *Tab) View(w, h int) string {
 	if topH-diskH > memH {
 		memH = topH - diskH
 	}
-	cpuTile := t.cpuTile(leftW, topH)
-	right := lipgloss.JoinVertical(lipgloss.Left, t.memTile(rightW, memH), t.diskTile(rightW, topH-memH))
+	// Clicks: CPU and memory open Processes, disks open Storage.
+	cpuTile := ui.Mark(ui.TabZone{Title: "Processes"}, t.cpuTile(leftW, topH))
+	right := lipgloss.JoinVertical(lipgloss.Left,
+		ui.Mark(ui.TabZone{Title: "Processes"}, t.memTile(rightW, memH)),
+		ui.Mark(ui.TabZone{Title: "Storage"}, t.diskTile(rightW, topH-memH)))
 	top := lipgloss.JoinHorizontal(lipgloss.Top, cpuTile, right)
 
 	parts := []string{header, top}
@@ -280,7 +283,11 @@ func (t *Tab) grid(w, h int) string {
 				cw = w - cw*(cols-1)
 			}
 			tile := t.tiles[i]
-			cells = append(cells, ui.Tile(th, tile.Title, tile.Body(cw-4, rowH-3), cw, rowH))
+			cell := ui.Tile(th, tile.Title, tile.Body(cw-4, rowH-3), cw, rowH)
+			if tile.Tab != "" {
+				cell = ui.Mark(ui.TabZone{Title: tile.Tab}, cell)
+			}
+			cells = append(cells, cell)
 		}
 		if len(cells) > 0 {
 			out = append(out, lipgloss.JoinHorizontal(lipgloss.Top, cells...))

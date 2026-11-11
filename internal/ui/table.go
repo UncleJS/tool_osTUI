@@ -23,6 +23,10 @@ type Table struct {
 	Cols   []Column
 	Rows   [][]string
 	Cursor int
+	// FocusKey, when set, is sent before a mouse click on a row so a tab
+	// with several tables focuses this one first. Tabs set it only on the
+	// tables that are not focused.
+	FocusKey string
 
 	offset int
 	pageH  int
@@ -120,7 +124,7 @@ func (t *Table) View(th *Theme, w, h int) string {
 		if i == t.Cursor {
 			line = th.Selected().Render(PadRight(line, w))
 		}
-		lines = append(lines, line)
+		lines = append(lines, Mark(RowZone{Row: i, Cursor: t.Cursor, FocusKey: t.FocusKey}, line))
 	}
 	if len(t.Rows) == 0 && h > 1 {
 		lines = append(lines, th.Dim("  (no rows)"))

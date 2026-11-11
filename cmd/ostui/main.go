@@ -117,17 +117,18 @@ func runTUI(c *core.Ctx) error {
 		storage.NewModule(c),
 		security.NewModule(c),
 	}
+	// Each tile opens its tab when clicked.
 	tiles := []core.DashTile{
-		updates.DashTile(c),
-		systemd.DashTile(c),
-		journal.DashTile(c),
-		podman.DashTile(c),
-		netc.DashTile(c),
-		proc.DashTile(c),
-		sensors.DashTile(c),
-		power.DashTile(c),
-		storage.DashTile(c),
-		security.DashTile(c),
+		onTab(updates.DashTile(c), "Updates"),
+		onTab(systemd.DashTile(c), "systemd"),
+		onTab(journal.DashTile(c), "Logs"),
+		onTab(podman.DashTile(c), "Podman"),
+		onTab(netc.DashTile(c), "Network"),
+		onTab(proc.DashTile(c), "Processes"),
+		onTab(sensors.DashTile(c), "Storage"),
+		onTab(power.DashTile(c), "Storage"),
+		onTab(storage.DashTile(c), "Storage"),
+		onTab(security.DashTile(c), "Security"),
 	}
 	badges := []dashboard.HeaderBadge{
 		systemd.RebootBadge(c),
@@ -144,8 +145,17 @@ func runTUI(c *core.Ctx) error {
 		securitytab.NewTab(c),
 		updatestab.NewTab(c),
 	}
-	_, err := tea.NewProgram(app.New(c, modules, tabs), tea.WithAltScreen()).Run()
+	opts := []tea.ProgramOption{tea.WithAltScreen()}
+	if c.Config.MouseEnabled() {
+		opts = append(opts, tea.WithMouseCellMotion())
+	}
+	_, err := tea.NewProgram(app.New(c, modules, tabs), opts...).Run()
 	return err
+}
+
+func onTab(t core.DashTile, tab string) core.DashTile {
+	t.Tab = tab
+	return t
 }
 
 func checkUpdates(c *core.Ctx) int {

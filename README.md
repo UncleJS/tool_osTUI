@@ -20,6 +20,7 @@ that needs root shows `n/a (needs privilege)`.
   - [Global keys](#global-keys)
   - [Tabs](#tabs)
   - [Tab keys](#tab-keys)
+  - [Mouse](#mouse)
   - [Background update checks](#background-update-checks)
 - [Configuration and state](#configuration-and-state)
 - [Lifecycle scripts](#lifecycle-scripts)
@@ -133,6 +134,23 @@ Tables scroll with `↑` `↓`, `j` `k`, `pgup` `pgdn` (and `g` / `G` in Logs);
 
 [↑ Back to TOC](#table-of-contents)
 
+### Mouse
+
+- Click a tab in the tab bar to switch to it.
+- Click a dashboard tile to open its tab (CPU and memory open Processes,
+  disks open Storage, and so on).
+- Click a table or list row to select it; click the selected row again to
+  open its details (same as `enter`). In tabs with several tables, the
+  first click focuses the table.
+- Click a key hint in the footer to press that key (`c/m/p/n` sends the key
+  you click on).
+- The wheel scrolls the table under the pointer.
+- While the mouse is on, the terminal sends drags to ostui: hold `Shift` to
+  select and copy text.
+- Turn it off with `mouse = false` in `~/.config/ostui/config.toml`.
+
+[↑ Back to TOC](#table-of-contents)
+
 ### Background update checks
 
 `ostui-updates.timer` (a systemd **user** timer) runs `ostui check-updates`
@@ -150,7 +168,7 @@ journalctl --user -u ostui-updates.service
 
 | File | Content |
 |------|---------|
-| `~/.config/ostui/config.toml` | theme, update-check interval (hours) and refresh intervals (seconds) |
+| `~/.config/ostui/config.toml` | theme, `mouse` (default `true`), update-check interval (hours) and refresh intervals (seconds) |
 | `~/.local/state/ostui/updates.json` | last update-check results; timestamps in UTC (`…_UTC` fields, ISO 8601 with `Z`) |
 
 The TUI shows local time. Log output (`ostui check-updates`, the

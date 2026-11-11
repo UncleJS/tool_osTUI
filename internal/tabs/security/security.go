@@ -31,6 +31,9 @@ const (
 
 var focusKeys = map[string]int{"a": secAVC, "f": secFailed, "z": secZones, "w": secLogins}
 
+// secFocusKey is the inverse of focusKeys, for mouse focus.
+var secFocusKey = map[int]string{secAVC: "a", secFailed: "f", secZones: "z", secLogins: "w"}
+
 // Tab is the Security tab.
 type Tab struct {
 	ctx    *core.Ctx
@@ -244,6 +247,11 @@ func (t *Tab) tableSection(id int, title string, errText string, empty string, n
 			return []string{th.Dim(errText)}
 		case n == 0:
 			return []string{th.C(th.Ok).Render(empty)}
+		}
+		// A click on an unfocused table focuses it first.
+		t.tables[id].FocusKey = ""
+		if id != t.focus {
+			t.tables[id].FocusKey = secFocusKey[id]
 		}
 		return strings.Split(t.tables[id].View(th, iw, ih), "\n")
 	}}

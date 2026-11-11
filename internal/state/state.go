@@ -51,9 +51,15 @@ type Config struct {
 	Theme string `toml:"theme"`
 	// UpdateCheckHours: auto-check updates on start if the last check is older.
 	UpdateCheckHours int `toml:"update_check_hours"`
+	// Mouse enables mouse clicks and wheel scrolling (default true). With it
+	// on, hold Shift while dragging to select text in most terminals.
+	Mouse *bool `toml:"mouse"`
 	// Refresh intervals in seconds.
 	Refresh RefreshConfig `toml:"refresh"`
 }
+
+// MouseEnabled reports whether mouse support is on (the default).
+func (c *Config) MouseEnabled() bool { return c == nil || c.Mouse == nil || *c.Mouse }
 
 // RefreshConfig holds collector intervals in seconds.
 type RefreshConfig struct {

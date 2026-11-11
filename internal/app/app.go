@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"strings"
 	"time"
+	"unicode/utf8"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/lipgloss"
@@ -30,6 +31,7 @@ type Model struct {
 	now      time.Time
 	status   string
 	statusAt time.Time
+	zones    []ui.Zone // clickable regions of the last frame
 }
 
 type clockMsg time.Time
@@ -81,6 +83,8 @@ func (m *Model) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 		return m, clock()
 	case tea.KeyMsg:
 		return m, m.handleKey(msg)
+	case tea.MouseMsg:
+		return m, m.handleMouse(msg)
 	}
 	return m, m.broadcast(msg)
 }
@@ -138,8 +142,15 @@ func (m *Model) handleKey(k tea.KeyMsg) tea.Cmd {
 	return tab.Update(k)
 }
 
-// View renders tab bar, body and footer.
+// View renders tab bar, body and footer and records the mouse zones.
 func (m *Model) View() string {
+	ui.ResetZones()
+	out := m.render()
+	out, m.zones = ui.ScanZones(out)
+	return out
+}
+
+func (m *Model) render() string {
 	if m.w == 0 || m.h == 0 {
 		return "starting…"
 	}
@@ -164,10 +175,11 @@ func (m *Model) tabBar() string {
 	for i, t := range m.tabs {
 		label := fmt.Sprintf(" %d %s ", i+1, t.Title())
 		if i == m.active {
-			parts = append(parts, lipgloss.NewStyle().Foreground(th.TabActiveFg).Background(th.TabActiveBg).Bold(true).Render(label))
+			label = lipgloss.NewStyle().Foreground(th.TabActiveFg).Background(th.TabActiveBg).Bold(true).Render(label)
 		} else {
-			parts = append(parts, th.Dim(label))
+			label = th.Dim(label)
 		}
+		parts = append(parts, ui.Mark(ui.TabZone{Title: t.Title()}, label))
 	}
 	return ui.PadRight(strings.Join(parts, ""), m.w)
 }
@@ -176,9 +188,9 @@ func (m *Model) footer() string {
 	th := m.ctx.Theme
 	var hints []string
 	for _, k := range m.tabs[m.active].Help() {
-		hints = append(hints, th.C(th.Accent).Render(k.Key)+" "+th.Dim(k.Desc))
+		hints = append(hints, m.hint(k.Key, k.Desc))
 	}
-	global := []string{th.C(th.Accent).Render("?") + " " + th.Dim("help"), th.C(th.Accent).Render("q") + " " + th.Dim("quit")}
+	global := []string{m.hint("?", "help"), m.hint("q", "quit")}
 	right := th.Dim(timefmt.Local(m.now)) + " "
 	// Keep a gap of at least two cells before the clock and drop whole tab
 	// hints from the end rather than cutting one in half.
@@ -223,4 +235,200 @@ func (m *Model) helpView(w, h int) string {
 	box := lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(th.Accent).Padding(1, 3).
 		Render(strings.Join(lines, "\n"))
 	return lipgloss.Place(w, h, lipgloss.Center, lipgloss.Center, box)
+}
+
+// hint renders a footer key hint. Keys that can be sent by a click are
+// marked: the whole hint when it names one key, else each key on its own.
+func (m *Model) hint(key, desc string) string {
+	th := m.ctx.Theme
+	segs := keySegments(key)
+	n, only := 0, ""
+	for _, s := range segs {
+		if s.key != "" {
+			n, only = n+1, s.key
+		}
+	}
+	var b strings.Builder
+	for _, s := range segs {
+		r := th.C(th.Accent).Render(s.text)
+		if s.key != "" && n > 1 {
+			r = ui.Mark(ui.KeyZone{Key: s.key}, r)
+		}
+		b.WriteString(r)
+	}
+	out := b.String() + " " + th.Dim(desc)
+	if n == 1 {
+		out = ui.Mark(ui.KeyZone{Key: only}, out)
+	}
+	return out
+}
+
+// wheelLines is how many rows one wheel step moves.
+const wheelLines = 3
+
+// handleMouse maps clicks and the wheel onto the keys the tabs already
+// handle, so selection, focus and detail panes behave as with the keyboard.
+func (m *Model) handleMouse(e tea.MouseMsg) tea.Cmd {
+	if e.Action != tea.MouseActionPress {
+		return nil
+	}
+	tab := m.tabs[m.active]
+	if tab.Capturing() {
+		return nil // a text input is open; finish it with the keyboard
+	}
+	z, hit := ui.ZoneAt(m.zones, e.X, e.Y)
+	switch e.Button {
+	case tea.MouseButtonWheelUp, tea.MouseButtonWheelDown:
+		if m.showHelp {
+			return nil
+		}
+		var cmds []tea.Cmd
+		if r, ok := z.Target.(ui.RowZone); hit && ok && r.FocusKey != "" {
+			cmds = append(cmds, tab.Update(keyMsg(r.FocusKey)))
+		}
+		k := "down"
+		if e.Button == tea.MouseButtonWheelUp {
+			k = "up"
+		}
+		for i := 0; i < wheelLines; i++ {
+			cmds = append(cmds, tab.Update(keyMsg(k)))
+		}
+		return tea.Batch(cmds...)
+	case tea.MouseButtonLeft:
+	default:
+		return nil
+	}
+	if !hit {
+		m.showHelp = false
+		return nil
+	}
+	switch t := z.Target.(type) {
+	case ui.TabZone:
+		for i, tb := range m.tabs {
+			if tb.Title() == t.Title {
+				m.active, m.showHelp = i, false
+			}
+		}
+		return nil
+	case ui.KeyZone:
+		return m.handleKey(keyMsg(t.Key))
+	case ui.RowZone:
+		if m.showHelp {
+			m.showHelp = false
+			return nil
+		}
+		return clickRow(tab, t)
+	}
+	return nil
+}
+
+// clickRow focuses the row's table if needed, then moves the cursor to the
+// row. A click on the row that is already selected acts as enter.
+func clickRow(tab core.Tab, r ui.RowZone) tea.Cmd {
+	var cmds []tea.Cmd
+	if r.FocusKey != "" {
+		cmds = append(cmds, tab.Update(keyMsg(r.FocusKey)))
+	}
+	d := r.Row - r.Cursor
+	if d == 0 && r.FocusKey == "" {
+		return tab.Update(keyMsg("enter"))
+	}
+	k := "down"
+	if d < 0 {
+		k, d = "up", -d
+	}
+	for i := 0; i < d; i++ {
+		cmds = append(cmds, tab.Update(keyMsg(k)))
+	}
+	return tea.Batch(cmds...)
+}
+
+// keyMsg builds the key message a key name (as tea.KeyMsg.String prints
+// it) stands for.
+func keyMsg(s string) tea.KeyMsg {
+	switch s {
+	case "enter":
+		return tea.KeyMsg{Type: tea.KeyEnter}
+	case "esc":
+		return tea.KeyMsg{Type: tea.KeyEscape}
+	case "tab":
+		return tea.KeyMsg{Type: tea.KeyTab}
+	case "up":
+		return tea.KeyMsg{Type: tea.KeyUp}
+	case "down":
+		return tea.KeyMsg{Type: tea.KeyDown}
+	case "left":
+		return tea.KeyMsg{Type: tea.KeyLeft}
+	case "right":
+		return tea.KeyMsg{Type: tea.KeyRight}
+	case "pgup":
+		return tea.KeyMsg{Type: tea.KeyPgUp}
+	case "pgdown":
+		return tea.KeyMsg{Type: tea.KeyPgDown}
+	case "home":
+		return tea.KeyMsg{Type: tea.KeyHome}
+	case "end":
+		return tea.KeyMsg{Type: tea.KeyEnd}
+	}
+	return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
+}
+
+// seg is one piece of a key hint; key is the key it sends, "" for text.
+type seg struct{ text, key string }
+
+// keySegments splits a hint such as "c/m/p/n", "+/-", "↑↓/j/k" or "/" into
+// pieces, keeping every character so the hint renders unchanged.
+func keySegments(k string) []seg {
+	var out []seg
+	for wi, w := range strings.Split(k, " ") {
+		if wi > 0 {
+			out = append(out, seg{text: " "})
+		}
+		if w == "/" {
+			out = append(out, seg{"/", "/"})
+			continue
+		}
+		for pi, p := range strings.Split(w, "/") {
+			if pi > 0 {
+				out = append(out, seg{text: "/"})
+			}
+			if arrows(p) {
+				for _, r := range p {
+					out = append(out, seg{string(r), arrowKeys[r]})
+				}
+				continue
+			}
+			out = append(out, seg{p, hintKey(p)})
+		}
+	}
+	return out
+}
+
+var arrowKeys = map[rune]string{'↑': "up", '↓': "down", '←': "left", '→': "right"}
+
+func arrows(p string) bool {
+	if p == "" {
+		return false
+	}
+	for _, r := range p {
+		if _, ok := arrowKeys[r]; !ok {
+			return false
+		}
+	}
+	return true
+}
+
+// hintKey maps one hint token to a key name, or "" when it is not a single
+// sendable key (ranges like "0-7", chords like "ctrl+c").
+func hintKey(p string) string {
+	switch p {
+	case "enter", "esc", "tab", "home", "end", "pgup":
+		return p
+	case "pgdn", "pgdown":
+		return "pgdown"
+	}
+	if utf8.RuneCountInString(p) == 1 {
+		return p
+	}
+	return ""
 }

@@ -284,6 +284,7 @@ func (t *Tab) View(w, h int) string {
 	add(t.sectionTitle(secIfaces, w, fmt.Sprintf("Interfaces (%d)", len(t.snap.Ifaces)),
 		th.C(th.Info).Render("↓ "+ui.Rate(t.snap.RxRate))+" "+th.C(th.Accent).Render("↑ "+ui.Rate(t.snap.TxRate))+th.Dim(" physical total"), t.ifErr))
 	if ifH > 0 {
+		t.ifs.FocusKey = focusKeyIf(t.focus != secIfaces, "i")
 		add(t.ifs.View(th, w, ifH))
 	}
 	add(ui.PadRight(" "+t.statusLine(), w))
@@ -300,6 +301,7 @@ func (t *Tab) View(w, h int) string {
 		add(ui.PadRight(" "+t.filter.View(), w))
 	}
 	if portsH > 0 {
+		t.ports.FocusKey = focusKeyIf(t.focus != secPorts, "o")
 		add(t.ports.View(th, w, portsH))
 	}
 	return ui.FitBlock(strings.Join(parts, "\n"), w, h)
@@ -357,4 +359,13 @@ func (t *Tab) statusLine() string {
 		line += sep + th.Dim("ip ") + th.S().Render(t.snap.PrimaryIP)
 	}
 	return line + sep + th.Dim("checked "+timefmt.Local(o.Checked))
+}
+
+// focusKeyIf returns k for an unfocused table (a mouse click focuses it
+// first) and "" for the focused one.
+func focusKeyIf(unfocused bool, k string) string {
+	if unfocused {
+		return k
+	}
+	return ""
 }

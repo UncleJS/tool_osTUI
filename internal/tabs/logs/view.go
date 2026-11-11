@@ -174,11 +174,12 @@ func (t *Tab) list(w, h int) string {
 		lvl := ui.PadRight(journal.LevelName(e.Priority), 6)
 		src := ui.PadRight(clean(e.Source(), srcW*4), srcW)
 		msg := ui.Truncate(clean(e.Message, msgW*4+8), msgW)
+		zone := ui.RowZone{Row: i, Cursor: t.cur}
 		if i == t.cur {
-			out = append(out, th.Selected().Render(ui.PadRight(ts+" "+lvl+" "+src+" "+msg, w)))
+			out = append(out, ui.Mark(zone, th.Selected().Render(ui.PadRight(ts+" "+lvl+" "+src+" "+msg, w))))
 			continue
 		}
-		out = append(out, th.Dim(ts)+" "+t.levelColor(e.Priority).Render(lvl)+" "+th.C(th.Accent).Render(src)+" "+t.levelMsgStyle(e.Priority).Render(msg))
+		out = append(out, ui.Mark(zone, th.Dim(ts)+" "+t.levelColor(e.Priority).Render(lvl)+" "+th.C(th.Accent).Render(src)+" "+t.levelMsgStyle(e.Priority).Render(msg)))
 	}
 	return strings.Join(out, "\n")
 }

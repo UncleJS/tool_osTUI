@@ -56,6 +56,8 @@ type DashTile struct {
 	Title string
 	// Body renders the tile content for an inner area of w×h cells.
 	Body func(w, h int) string
+	// Tab, when set, is the title of the tab a mouse click on the tile opens.
+	Tab string
 }
 
 // Broadcast messages sent by the root app.
