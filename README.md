@@ -6,7 +6,7 @@
 [![Podman](https://img.shields.io/badge/build-Podman_%2B_Quadlet-892CA0?logo=podman&logoColor=white)](quadlet/ostui.build)
 [![Platform](https://img.shields.io/badge/platform-Fedora_Linux-51A2DA?logo=fedora&logoColor=white)](https://fedoraproject.org)
 
-A terminal dashboard for your own Fedora machine: updates, CPU, memory, disks,
+A terminal dashboard for your own Fedora/RHEL machine: updates, CPU, memory, disks,
 logs, processes, network, Podman, systemd, storage health, sensors and security
 signals in one place. It only reads local state and never uses `sudo`; anything
 that needs root shows `n/a (needs privilege)`.
