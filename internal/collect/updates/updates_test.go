@@ -220,6 +220,33 @@ func TestContainers(t *testing.T) {
 	}
 }
 
+func TestContainersPartialFailure(t *testing.T) {
+	// One container's registry failed: podman exits 125 but still prints JSON.
+	f := execx.NewFake()
+	f.Results[cmdPodman] = execx.Result{
+		Stdout:   []byte(fixture(t, "podman_auto_update.json")),
+		Stderr:   []byte("Error: checking image updates for container x: registry unreachable\n"),
+		ExitCode: 125,
+	}
+	r, err := Containers{}.Check(context.Background(), f)
+	if err != nil || len(r.Items) != 1 || !strings.Contains(r.Note, "2 labelled") || !strings.Contains(r.Note, "registry unreachable") {
+		t.Fatalf("%+v %v", r, err)
+	}
+	// Non-zero exit without JSON is still an error (or a privilege skip).
+	f.Results[cmdPodman] = execx.Result{Stderr: []byte("Error: boom"), ExitCode: 125}
+	if _, err := (Containers{}).Check(context.Background(), f); err == nil || !strings.Contains(err.Error(), "boom") {
+		t.Fatalf("err %v", err)
+	}
+	f.Results[cmdPodman] = execx.Result{Stdout: []byte("garbage"), Stderr: []byte("Error: bad"), ExitCode: 125}
+	if _, err := (Containers{}).Check(context.Background(), f); err == nil || !strings.Contains(err.Error(), "bad") {
+		t.Fatalf("garbage err %v", err)
+	}
+	f.Results[cmdPodman] = execx.Result{Stderr: []byte("permission denied"), ExitCode: 125}
+	if r, err := (Containers{}).Check(context.Background(), f); err != nil || r.Skipped != SkipPrivilege {
+		t.Fatalf("privilege %+v %v", r, err)
+	}
+}
+
 func TestCheckSkipsMissingToolsAndKeepsStaleOnError(t *testing.T) {
 	f := execx.NewFake()
 	f.Set(cmdDNFCheck, fixture(t, "dnf_check_upgrade_none.json"), 0)

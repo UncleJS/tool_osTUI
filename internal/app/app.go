@@ -22,23 +22,42 @@ import (
 
 // Model is the root model.
 type Model struct {
-	ctx      *core.Ctx
-	modules  []core.Component
-	tabs     []core.Tab
-	active   int
-	w, h     int
-	showHelp bool
-	now      time.Time
-	status   string
-	statusAt time.Time
-	zones    []ui.Zone // clickable regions of the last frame
+	ctx       *core.Ctx
+	modules   []core.Component
+	tabs      []core.Tab
+	active    int
+	w, h      int
+	showHelp  bool
+	now       time.Time
+	status    string
+	statusAt  time.Time
+	statusFor time.Duration
+	zones     []ui.Zone // clickable regions of the last frame
 }
 
 type clockMsg time.Time
 
+// themeKey toggles the theme. It is "T", not "t", because tabs use "t"
+// (systemd: timers); a tab that binds "T" itself (processes: tree view,
+// logs: time range) keeps it, see tabBinds.
+const themeKey = "T"
+
+// flashFor is how long a status message stays in the footer; startupFlashFor
+// is used for the config warning shown at start.
+const (
+	flashFor        = 4 * time.Second
+	startupFlashFor = 15 * time.Second
+)
+
 // New builds the root model from background modules and tabs (in tab order).
+// A config file that failed to load is reported in the footer at start
+// (the warning printed to stderr is hidden by the alt screen).
 func New(c *core.Ctx, modules []core.Component, tabs []core.Tab) *Model {
-	return &Model{ctx: c, modules: modules, tabs: tabs, now: time.Now()}
+	m := &Model{ctx: c, modules: modules, tabs: tabs, now: time.Now()}
+	if err := c.Config.LoadErr(); err != nil {
+		m.flashLong("config not loaded, using defaults (changes won't be saved): "+err.Error(), startupFlashFor)
+	}
+	return m
 }
 
 func clock() tea.Cmd {
@@ -54,7 +73,26 @@ func (m *Model) Init() tea.Cmd {
 	for _, t := range m.tabs {
 		cmds = append(cmds, t.Init())
 	}
+	if len(m.tabs) > 0 {
+		cmds = append(cmds, activated(m.tabs[m.active]))
+	}
 	return tea.Batch(cmds...)
+}
+
+func activated(t core.Tab) tea.Cmd {
+	if a, ok := t.(core.Activatable); ok {
+		return a.Activated()
+	}
+	return nil
+}
+
+// setActive switches to tab i and tells it so.
+func (m *Model) setActive(i int) tea.Cmd {
+	if i == m.active {
+		return nil
+	}
+	m.active = i
+	return activated(m.tabs[i])
 }
 
 func (m *Model) broadcast(msg tea.Msg) tea.Cmd {
@@ -68,8 +106,10 @@ func (m *Model) broadcast(msg tea.Msg) tea.Cmd {
 	return tea.Batch(cmds...)
 }
 
-func (m *Model) flash(s string) {
-	m.status, m.statusAt = s, time.Now()
+func (m *Model) flash(s string) { m.flashLong(s, flashFor) }
+
+func (m *Model) flashLong(s string, d time.Duration) {
+	m.status, m.statusAt, m.statusFor = s, time.Now(), d
 }
 
 // Update routes messages.
@@ -111,16 +151,17 @@ func (m *Model) handleKey(k tea.KeyMsg) tea.Cmd {
 		m.showHelp = true
 		return nil
 	case "tab", "right", "l":
-		m.active = (m.active + 1) % len(m.tabs)
-		return nil
+		return m.setActive((m.active + 1) % len(m.tabs))
 	case "shift+tab", "left", "h":
-		m.active = (m.active - 1 + len(m.tabs)) % len(m.tabs)
-		return nil
-	case "t":
+		return m.setActive((m.active - 1 + len(m.tabs)) % len(m.tabs))
+	case themeKey:
+		if tabBinds(tab, s) {
+			break
+		}
 		m.ctx.Theme.Toggle()
 		m.ctx.Config.Theme = m.ctx.Theme.Name
 		if err := state.SaveConfig(m.ctx.Paths, m.ctx.Config); err != nil {
-			m.flash("theme not saved: " + err.Error())
+			m.flash("theme " + m.ctx.Theme.Name + " not saved: " + err.Error())
 		} else {
 			m.flash("theme: " + m.ctx.Theme.Name)
 		}
@@ -134,12 +175,24 @@ func (m *Model) handleKey(k tea.KeyMsg) tea.Cmd {
 	default:
 		if len(s) == 1 && s[0] >= '1' && s[0] <= '9' {
 			if i := int(s[0] - '1'); i < len(m.tabs) {
-				m.active = i
+				return m.setActive(i)
 			}
 			return nil
 		}
 	}
 	return tab.Update(k)
+}
+
+// tabBinds reports whether the tab lists key among its own keys right now.
+func tabBinds(t core.Tab, key string) bool {
+	for _, h := range t.Help() {
+		for _, sg := range keySegments(h.Key) {
+			if sg.key == key {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // View renders tab bar, body and footer and records the mouse zones.
@@ -200,7 +253,7 @@ func (m *Model) footer() string {
 		hints = hints[:len(hints)-1]
 		left = " " + strings.Join(append(append([]string{}, hints...), global...), "  ")
 	}
-	if m.status != "" && time.Since(m.statusAt) < 4*time.Second {
+	if m.status != "" && time.Since(m.statusAt) < m.statusFor {
 		left = " " + th.C(th.Info).Render(m.status)
 	}
 	if space < 2 {
@@ -220,7 +273,7 @@ func (m *Model) helpView(w, h int) string {
 		key("S-tab / ←  h", "previous tab"),
 		key("r", "refresh everything now"),
 		key("u", "check for updates now"),
-		key("t", "toggle dark/light theme (saved)"),
+		key(themeKey, "toggle dark/light theme (saved; tabs with their own T keep it)"),
 		key("?  esc", "close this help"),
 		key("q  ctrl+c", "quit"),
 	}
@@ -306,7 +359,8 @@ func (m *Model) handleMouse(e tea.MouseMsg) tea.Cmd {
 	case ui.TabZone:
 		for i, tb := range m.tabs {
 			if tb.Title() == t.Title {
-				m.active, m.showHelp = i, false
+				m.showHelp = false
+				return m.setActive(i)
 			}
 		}
 		return nil

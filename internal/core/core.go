@@ -48,6 +48,14 @@ type Tab interface {
 	Help() []KeyHelp
 }
 
+// Activatable is implemented by tabs that want to know when they become the
+// active tab (e.g. to restart a refresh tick they stop while hidden). The
+// root app calls Activated when the tab is switched to, and at start for
+// the initial tab.
+type Activatable interface {
+	Activated() tea.Cmd
+}
+
 // KeyHelp documents one key binding.
 type KeyHelp struct{ Key, Desc string }
 
@@ -66,7 +74,7 @@ type (
 	RefreshMsg struct{}
 	// CheckUpdatesMsg asks the updates module to run a check now ("u").
 	CheckUpdatesMsg struct{}
-	// ThemeChangedMsg is sent after the theme toggled ("t").
+	// ThemeChangedMsg is sent after the theme toggled ("T").
 	ThemeChangedMsg struct{}
 )
 

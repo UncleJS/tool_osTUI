@@ -104,8 +104,8 @@ func TestViewExactSize(t *testing.T) {
 
 func TestLoadAndRender(t *testing.T) {
 	tab, f := newTab(t)
-	if cmd := tab.Init(); cmd == nil {
-		t.Fatal("Init should start the visibility tick")
+	if cmd := tab.Init(); cmd != nil {
+		t.Fatal("Init must not tick before the tab is opened")
 	}
 	// Not visible yet: a tick must not query.
 	if cmd := tab.maybeRun(); cmd != nil {
@@ -284,7 +284,34 @@ func TestFollow(t *testing.T) {
 	if tab.Update(core.RefreshMsg{}) != nil {
 		t.Fatal("refreshed while hidden")
 	}
+	// The tick stops while hidden, even with follow on…
+	tab.ticking = true
+	if tab.Update(tickMsg{tab: tab}) != nil || tab.ticking {
+		t.Fatal("tick kept running while hidden")
+	}
+	if tab.ensureTick() != nil {
+		t.Fatal("tick restarted while hidden")
+	}
+	// …and restarts when the tab is activated again.
+	if tab.Activated() == nil || !tab.ticking {
+		t.Fatal("activation should restart the follow tick")
+	}
 }
+
+func TestTickOnlyWhileActive(t *testing.T) {
+	tab, f := newTab(t)
+	if tab.Init() != nil || tab.ticking {
+		t.Fatal("ticking before the tab was opened")
+	}
+	if tab.Update(tickMsg{tab: tab}) != nil || len(f.Calls) != 0 {
+		t.Fatal("stray tick did work while hidden")
+	}
+	if tab.Activated() == nil || !tab.ticking || !tab.loading {
+		t.Fatal("activation should query and tick")
+	}
+}
+
+var _ core.Activatable = (*Tab)(nil)
 
 func TestDetailView(t *testing.T) {
 	tab, _ := newTab(t)

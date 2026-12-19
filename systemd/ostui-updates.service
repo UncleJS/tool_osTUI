@@ -6,11 +6,18 @@
 
 [Unit]
 Description=ostui background update check
+# network-online.target is a system unit; a user unit cannot order on it, so
+# ExecStartPre below waits for the network instead.
 After=network-online.target
 
 [Service]
 Type=oneshot
+# Wait up to 60s for NetworkManager to report online; "-": never fail on it
+# (no NetworkManager, or still offline: the check then records its errors).
+ExecStartPre=-/usr/bin/nm-online -q -t 60
 ExecStart=%h/.local/bin/ostui check-updates
 Nice=10
 IOSchedulingClass=idle
-TimeoutStartSec=15min
+# Longer than CheckTimeout (15min, internal/collect/updates/module.go) so the
+# check can save its own timeout result before systemd kills it.
+TimeoutStartSec=20min

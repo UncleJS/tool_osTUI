@@ -12,6 +12,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"sort"
 	"strings"
 	"sync/atomic"
 	"time"
@@ -90,10 +91,11 @@ type Collector struct {
 	Mono      func() time.Duration   // default CLOCK_MONOTONIC
 	OSRelease func() (string, error) // running kernel; default /proc/sys/kernel/osrelease
 
-	force atomic.Bool
-	conns map[Scope]Conn
-	prev  Snapshot
-	have  bool
+	force   atomic.Bool
+	conns   map[Scope]Conn
+	dialing map[Scope]chan dialResult // dials that outlived their poll
+	prev    Snapshot
+	have    bool
 }
 
 // Force makes the next collection redo the slow checks.
@@ -106,23 +108,53 @@ func (c *Collector) now() time.Time {
 	return time.Now()
 }
 
+type dialResult struct {
+	conn Conn
+	err  error
+}
+
+// conn returns the cached connection of a scope, dialling it if needed.
+//
+// The dial runs with a background context, never the poll's ctx: godbus
+// ties the connection's lifetime to the dial context, so dialling with the
+// per-poll timeout would close the cached connection as soon as that poll
+// ended. The poll's ctx only bounds how long this call waits; a dial that
+// is still running when it expires is picked up by the next poll (or
+// closed by Close).
 func (c *Collector) conn(ctx context.Context, s Scope) (Conn, error) {
 	if cn, ok := c.conns[s]; ok {
 		return cn, nil
 	}
-	dial := c.Dial
-	if dial == nil {
-		dial = DialDBus
+	ch, ok := c.dialing[s]
+	if !ok {
+		dial := c.Dial
+		if dial == nil {
+			dial = DialDBus
+		}
+		ch = make(chan dialResult, 1)
+		go func() {
+			cn, err := dial(context.Background(), s)
+			ch <- dialResult{cn, err}
+		}()
+		if c.dialing == nil {
+			c.dialing = map[Scope]chan dialResult{}
+		}
+		c.dialing[s] = ch
 	}
-	cn, err := dial(ctx, s)
-	if err != nil {
-		return nil, err
+	select {
+	case r := <-ch:
+		delete(c.dialing, s)
+		if r.err != nil {
+			return nil, r.err
+		}
+		if c.conns == nil {
+			c.conns = map[Scope]Conn{}
+		}
+		c.conns[s] = r.conn
+		return r.conn, nil
+	case <-ctx.Done():
+		return nil, fmt.Errorf("%s bus: connecting: %w", s, ctx.Err())
 	}
-	if c.conns == nil {
-		c.conns = map[Scope]Conn{}
-	}
-	c.conns[s] = cn
-	return cn, nil
 }
 
 func (c *Collector) drop(s Scope) {
@@ -132,10 +164,18 @@ func (c *Collector) drop(s Scope) {
 	}
 }
 
-// Close releases the bus connections.
+// Close releases the bus connections, including ones still being dialled.
 func (c *Collector) Close() {
 	for s := range c.conns {
 		c.drop(s)
+	}
+	for s, ch := range c.dialing {
+		delete(c.dialing, s)
+		go func() {
+			if r := <-ch; r.conn != nil {
+				r.conn.Close()
+			}
+		}()
 	}
 }
 
@@ -190,6 +230,8 @@ func (c *Collector) Collect(ctx context.Context) (Snapshot, error) {
 			}
 		}
 		SortTimers(snap.Timers)
+		// Reused units were appended after the fresh ones: put system first again.
+		sortUnits(snap.Failed)
 	}
 
 	slow := c.SlowEvery
@@ -211,6 +253,16 @@ func (c *Collector) Collect(ctx context.Context) (Snapshot, error) {
 		return snap, fmt.Errorf("systemd: %v; %v", sysErr, usrErr)
 	}
 	return snap, nil
+}
+
+// sortUnits orders failed units system scope first, then by name.
+func sortUnits(us []Unit) {
+	sort.SliceStable(us, func(i, j int) bool {
+		if us[i].Scope != us[j].Scope {
+			return us[i].Scope == System
+		}
+		return us[i].Name < us[j].Name
+	})
 }
 
 func errString(err error) string {
@@ -260,7 +312,7 @@ func (c *Collector) osRelease() (string, error) {
 }
 
 // reboot combines dnf5 needs-restarting (authoritative when its output
-// parses) with a running-vs-newest kernel comparison.
+// parses) with a running-vs-highest kernel version comparison.
 func (c *Collector) reboot(ctx context.Context, now time.Time) Reboot {
 	r := Reboot{Checked: now}
 	var errs, sources []string
@@ -302,7 +354,7 @@ func (c *Collector) reboot(ctx context.Context, now time.Time) Reboot {
 		if newest, ok := NewestKernel(ParseKernels(string(kres.Stdout))); ok {
 			sources = append(sources, "kernel")
 			r.Newest = newest.Release
-			if newest.Release != running {
+			if KernelOutdated(running, newest.Release) {
 				r.Needed, r.Kernel = true, true
 			}
 		}

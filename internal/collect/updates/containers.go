@@ -7,6 +7,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 
 	"github.com/UncleJS/tool_osTUI/internal/execx"
@@ -21,20 +22,29 @@ type Containers struct{}
 // Name implements Source.
 func (Containers) Name() string { return SrcContainers }
 
-// Check implements Source.
+// Check implements Source. podman auto-update exits non-zero when one
+// container fails (e.g. its registry is unreachable) but still prints the
+// results of the others; those are used, with the failure in the Note.
 func (Containers) Check(ctx context.Context, r execx.Runner) (SourceResult, error) {
 	res, err := r.Run(ctx, "podman", podmanAutoUpdateArgs...)
 	if err != nil {
 		return SourceResult{}, err
 	}
+	var partial string
 	if res.ExitCode != 0 {
-		if needsPrivilege(res.Stderr) {
-			return SourceResult{Skipped: SkipPrivilege}, nil
+		if len(bytes.TrimSpace(res.Stdout)) == 0 {
+			if needsPrivilege(res.Stderr) {
+				return SourceResult{Skipped: SkipPrivilege}, nil
+			}
+			return SourceResult{}, cmdErr("podman auto-update", res)
 		}
-		return SourceResult{}, cmdErr("podman auto-update", res)
+		partial = cmdErr("podman auto-update", res).Error()
 	}
 	items, total, err := ParsePodmanAutoUpdate(res.Stdout)
 	if err != nil {
+		if partial != "" {
+			return SourceResult{}, errors.New(partial)
+		}
 		return SourceResult{}, err
 	}
 	out := SourceResult{Items: items}
@@ -42,6 +52,9 @@ func (Containers) Check(ctx context.Context, r execx.Runner) (SourceResult, erro
 		out.Note = "no containers labelled io.containers.autoupdate"
 	} else {
 		out.Note = fmt.Sprintf("%d labelled container(s) checked", total)
+	}
+	if partial != "" {
+		out.Note += "; " + partial
 	}
 	return out, nil
 }

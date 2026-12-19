@@ -8,7 +8,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"math"
-	"sort"
 	"strconv"
 	"strings"
 	"time"
@@ -232,20 +231,31 @@ func ParseKernels(out string) []InstalledKernel {
 	return ks
 }
 
-// NewestKernel picks the most recently installed kernel, breaking ties by
-// version order.
+// NewestKernel picks the highest kernel version (not the most recently
+// installed one: installing an older kernel must not hide a newer one).
 func NewestKernel(ks []InstalledKernel) (InstalledKernel, bool) {
 	if len(ks) == 0 {
 		return InstalledKernel{}, false
 	}
-	s := append([]InstalledKernel(nil), ks...)
-	sort.SliceStable(s, func(i, j int) bool {
-		if !s[i].Installed.Equal(s[j].Installed) {
-			return s[i].Installed.After(s[j].Installed)
+	best := ks[0]
+	for _, k := range ks[1:] {
+		if versionLess(best.Release, k.Release) {
+			best = k
 		}
-		return versionLess(s[j].Release, s[i].Release)
-	})
-	return s[0], true
+	}
+	return best, true
+}
+
+// KernelOutdated reports whether the running kernel (uname -r) is older than
+// the newest installed kernel-core. A "+debug" variant of the newest kernel
+// (from kernel-debug-core) counts as current, and so does a running kernel
+// newer than every kernel-core (a custom or debug-only build).
+func KernelOutdated(running, newest string) bool {
+	base := strings.TrimSuffix(running, "+debug")
+	if base == newest {
+		return false
+	}
+	return versionLess(base, newest)
 }
 
 // versionLess compares release strings segment by segment, numerically

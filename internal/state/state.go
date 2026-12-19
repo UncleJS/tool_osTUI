@@ -56,6 +56,19 @@ type Config struct {
 	Mouse *bool `toml:"mouse"`
 	// Refresh intervals in seconds.
 	Refresh RefreshConfig `toml:"refresh"`
+
+	// loadErr records that the config file exists but could not be read;
+	// SaveConfig then refuses to overwrite it with defaults.
+	loadErr error
+}
+
+// LoadErr returns why the config file could not be loaded (nil if it
+// loaded or does not exist). The config then holds the defaults.
+func (c *Config) LoadErr() error {
+	if c == nil {
+		return nil
+	}
+	return c.loadErr
 }
 
 // MouseEnabled reports whether mouse support is on (the default).
@@ -99,19 +112,31 @@ func (c *Config) fill() {
 }
 
 // LoadConfig reads the config, returning defaults if the file is missing.
+// If the file exists but cannot be read or parsed, it returns the defaults
+// together with the error, and the returned config remembers the failure
+// (see LoadErr) so it is never saved over the user's file.
 func LoadConfig(p Paths) (*Config, error) {
 	c := Defaults()
 	_, err := toml.DecodeFile(p.ConfigFile(), &c)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		d := Defaults()
-		return &d, fmt.Errorf("config %s: %w", p.ConfigFile(), err)
+		d.loadErr = fmt.Errorf("config %s: %w", p.ConfigFile(), err)
+		return &d, d.loadErr
 	}
 	c.fill()
 	return &c, nil
 }
 
-// SaveConfig writes the config atomically.
+// ErrConfigInvalid is returned by SaveConfig for a config whose file failed
+// to load: saving would replace the user's file with defaults.
+var ErrConfigInvalid = errors.New("config file has errors; fix it first (not overwriting)")
+
+// SaveConfig writes the config atomically. It refuses (ErrConfigInvalid)
+// when the config came from a file that failed to load.
 func SaveConfig(p Paths, c *Config) error {
+	if c.LoadErr() != nil {
+		return ErrConfigInvalid
+	}
 	if err := os.MkdirAll(p.ConfigDir, 0o755); err != nil {
 		return err
 	}

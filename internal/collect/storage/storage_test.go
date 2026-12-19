@@ -353,3 +353,29 @@ func TestScanCmd(t *testing.T) {
 		t.Fatal("Wait after done should repeat the result")
 	}
 }
+
+func TestScanTimedFromStart(t *testing.T) {
+	sc := NewScan(1, t.TempDir())
+	if p := sc.Progress(); p.Elapsed != 0 {
+		t.Fatalf("elapsed before start = %v", p.Elapsed)
+	}
+	time.Sleep(50 * time.Millisecond) // queued, not yet started
+	before := time.Now()
+	msg := sc.Start()()
+	for i := 0; i < 1000; i++ {
+		if _, ok := msg.(ScanDoneMsg); ok {
+			break
+		}
+		msg = sc.Wait()()
+	}
+	done, ok := msg.(ScanDoneMsg)
+	if !ok {
+		t.Fatalf("msg = %#v", msg)
+	}
+	if done.Result.Started.Before(before) {
+		t.Errorf("Started %v is before Start was run (%v)", done.Result.Started, before)
+	}
+	if done.Result.Duration >= 50*time.Millisecond {
+		t.Errorf("duration %v includes the time before Start", done.Result.Duration)
+	}
+}

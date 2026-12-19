@@ -4,16 +4,21 @@
 package app
 
 import (
+	"errors"
+	"os"
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	tea "github.com/charmbracelet/bubbletea"
 	"github.com/charmbracelet/x/ansi"
 
+	"github.com/UncleJS/tool_osTUI/internal/collect/systemd"
 	"github.com/UncleJS/tool_osTUI/internal/core"
 	"github.com/UncleJS/tool_osTUI/internal/state"
 	"github.com/UncleJS/tool_osTUI/internal/tabs/placeholder"
+	systemdtab "github.com/UncleJS/tool_osTUI/internal/tabs/systemd"
 	"github.com/UncleJS/tool_osTUI/internal/ui"
 )
 
@@ -40,7 +45,11 @@ func TestTabSwitchAndTheme(t *testing.T) {
 	if m.active != 1 {
 		t.Fatalf("active = %d", m.active)
 	}
-	m.Update(key("t"))
+	m.Update(key("t")) // not a global key
+	if m.ctx.Theme.Name != "dark" {
+		t.Fatalf("t toggled the theme")
+	}
+	m.Update(key("T"))
 	if m.ctx.Theme.Name != "light" || m.ctx.Config.Theme != "light" {
 		t.Fatalf("theme = %s", m.ctx.Theme.Name)
 	}
@@ -214,5 +223,91 @@ func TestKeySegments(t *testing.T) {
 		if strings.Join(text, "") != in {
 			t.Errorf("%q text changed: %q", in, strings.Join(text, ""))
 		}
+	}
+}
+
+func TestSystemdTimersKeyNotShadowed(t *testing.T) {
+	m := newTestModel(t)
+	now := time.Now()
+	core.Put(m.ctx.Store, systemd.Key, systemd.Snapshot{
+		Failed: []systemd.Unit{{Scope: systemd.System, Name: "broken-unit.service", Active: "failed"}},
+		Timers: []systemd.Timer{{Scope: systemd.System, Unit: "fstrim-unique.timer", Activates: "fstrim.service", Next: now.Add(time.Hour)}},
+	}, nil)
+	m.tabs = append(m.tabs, systemdtab.NewTab(m.ctx))
+	m.Update(key("3"))
+	if !strings.Contains(ansi.Strip(m.View()), "broken-unit") {
+		t.Fatal("systemd tab should start on failed units")
+	}
+	m.Update(key("t"))
+	if m.ctx.Theme.Name != "dark" {
+		t.Fatal("t on the systemd tab toggled the theme")
+	}
+	if out := ansi.Strip(m.View()); !strings.Contains(out, "fstrim-unique") || strings.Contains(out, "broken-unit") {
+		t.Fatalf("t should show timers:\n%s", out)
+	}
+	m.Update(key("T"))
+	if m.ctx.Theme.Name != "light" {
+		t.Fatal("T should toggle the theme")
+	}
+}
+
+func TestThemeKeyYieldsToTabBinding(t *testing.T) {
+	m := newTestModel(t)
+	kt := &rowTab{title: "Tree", help: []core.KeyHelp{{Key: "T", Desc: "tree view"}}}
+	m.tabs = append(m.tabs, kt)
+	m.Update(key("3"))
+	m.Update(key("T"))
+	if m.ctx.Theme.Name != "dark" || len(kt.keys) != 1 || kt.keys[0] != "T" {
+		t.Fatalf("theme %s keys %v", m.ctx.Theme.Name, kt.keys)
+	}
+}
+
+// actTab counts activations.
+type actTab struct {
+	rowTab
+	n int
+}
+
+func (a *actTab) Activated() tea.Cmd { a.n++; return nil }
+
+func TestActivatedOnSwitch(t *testing.T) {
+	m := newTestModel(t)
+	at := &actTab{rowTab: rowTab{title: "Act"}}
+	m.tabs = append(m.tabs, at)
+	m.Update(key("3"))
+	m.Update(key("3")) // already active: no second call
+	m.Update(key("1"))
+	m.Update(key("left")) // wraps to 3
+	if at.n != 2 {
+		t.Fatalf("activated %d times", at.n)
+	}
+}
+
+func TestInvalidConfigFlashedAndNotOverwritten(t *testing.T) {
+	dir := t.TempDir()
+	p := state.Paths{ConfigDir: dir, StateDir: dir}
+	if err := os.WriteFile(p.ConfigFile(), []byte("theme = ["), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cfg, err := state.LoadConfig(p)
+	if err == nil {
+		t.Fatal("expected a load error")
+	}
+	th := ui.Dark()
+	c := &core.Ctx{Store: core.NewStore(), Theme: &th, Config: cfg, Paths: p, Version: "test"}
+	m := New(c, nil, []core.Tab{placeholder.New(c, "One", "a")})
+	m.Update(tea.WindowSizeMsg{Width: 200, Height: 30})
+	if out := ansi.Strip(m.View()); !strings.Contains(out, "config not loaded") {
+		t.Fatalf("startup warning missing:\n%s", out)
+	}
+	m.Update(key("T"))
+	if !strings.Contains(m.status, "not saved") {
+		t.Fatalf("status %q", m.status)
+	}
+	if b, _ := os.ReadFile(p.ConfigFile()); string(b) != "theme = [" {
+		t.Fatalf("config overwritten: %q", b)
+	}
+	if !errors.Is(state.SaveConfig(p, cfg), state.ErrConfigInvalid) {
+		t.Fatal("save should refuse")
 	}
 }

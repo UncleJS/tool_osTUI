@@ -33,11 +33,15 @@ type Conn interface {
 	Close()
 }
 
-// Dialer connects to the manager of one scope.
+// Dialer connects to the manager of one scope. The context it is given
+// becomes the connection's lifetime (godbus closes the connection when it is
+// done), so the Collector passes one that lasts as long as the Collector and
+// bounds the dial itself.
 type Dialer func(ctx context.Context, s Scope) (Conn, error)
 
 // DialDBus connects with go-systemd: the system bus for System, the user's
-// session bus for User.
+// session bus for User. ctx must outlive the connection: go-systemd hands it
+// to godbus, which closes the connection once ctx is done.
 func DialDBus(ctx context.Context, s Scope) (Conn, error) {
 	var c *sd.Conn
 	var err error

@@ -4,6 +4,7 @@
 package state
 
 import (
+	"errors"
 	"os"
 	"testing"
 )
@@ -41,6 +42,23 @@ func TestBadConfigFallsBack(t *testing.T) {
 	}
 	if c.Theme != "dark" {
 		t.Fatalf("fallback theme = %q", c.Theme)
+	}
+	if c.LoadErr() == nil {
+		t.Fatal("load failure not recorded")
+	}
+	// Saving (e.g. after a theme toggle) must not replace the broken file.
+	c.Theme = "light"
+	if err := SaveConfig(p, c); !errors.Is(err, ErrConfigInvalid) {
+		t.Fatalf("save err = %v", err)
+	}
+	b, err := os.ReadFile(p.ConfigFile())
+	if err != nil || string(b) != "theme = [" {
+		t.Fatalf("file overwritten: %q %v", b, err)
+	}
+	// A fresh default config still saves.
+	d := Defaults()
+	if d.LoadErr() != nil || SaveConfig(Paths{ConfigDir: t.TempDir()}, &d) != nil {
+		t.Fatal("defaults must save")
 	}
 }
 

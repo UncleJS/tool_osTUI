@@ -79,9 +79,9 @@ type Scan struct {
 	once   sync.Once
 	done   chan struct{}
 	result ScanResult
-	start  time.Time
 
 	mu      sync.Mutex
+	start   time.Time // when the worker started; zero before
 	current string
 	doneN   int
 	totalN  int
@@ -92,7 +92,7 @@ type Scan struct {
 // NewScan prepares a scan of the immediate children of root.
 func NewScan(id int, root string) *Scan {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &Scan{ID: id, Root: root, ctx: ctx, cancel: cancel, done: make(chan struct{}), Interval: 150 * time.Millisecond, start: time.Now()}
+	return &Scan{ID: id, Root: root, ctx: ctx, cancel: cancel, done: make(chan struct{}), Interval: 150 * time.Millisecond}
 }
 
 // Start launches the worker and waits for the first message.
@@ -133,10 +133,11 @@ func (s *Scan) Cancel() { s.cancel() }
 func (s *Scan) Progress() ScanProgress {
 	s.mu.Lock()
 	p := ScanProgress{Done: s.doneN, Total: s.totalN, Current: s.current}
+	start := s.start
 	s.mu.Unlock()
 	p.Bytes, p.Files = s.bytes.Load(), s.files.Load()
-	if !s.start.IsZero() {
-		p.Elapsed = time.Since(s.start)
+	if !start.IsZero() {
+		p.Elapsed = time.Since(start)
 	}
 	return p
 }
@@ -149,8 +150,12 @@ func RunScan(ctx context.Context, root string) ScanResult {
 }
 
 func (s *Scan) run() (res ScanResult) {
-	res = ScanResult{Root: s.Root, Started: s.start}
-	defer func() { res.Duration = time.Since(s.start) }()
+	start := time.Now() // measured from when the worker runs, not NewScan
+	s.mu.Lock()
+	s.start = start
+	s.mu.Unlock()
+	res = ScanResult{Root: s.Root, Started: start}
+	defer func() { res.Duration = time.Since(start) }()
 	rootInfo, err := os.Lstat(s.Root)
 	if err != nil {
 		res.Err = err

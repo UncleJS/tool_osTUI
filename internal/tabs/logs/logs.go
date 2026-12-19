@@ -137,11 +137,22 @@ func (t *Tab) Help() []core.KeyHelp {
 	}
 }
 
-// Init starts the visibility tick; the first query runs once the tab is shown.
-func (t *Tab) Init() tea.Cmd { return t.ensureTick() }
+// Init does nothing: the first query and the tick start once the tab is
+// activated (see Activated).
+func (t *Tab) Init() tea.Cmd { return nil }
 
+// Activated runs when the tab becomes the active one: it counts as shown,
+// starts the first query (or a follow poll) and restarts the tick, which
+// stops on its own while the tab is hidden.
+func (t *Tab) Activated() tea.Cmd {
+	t.lastView = time.Now()
+	return tea.Batch(t.maybeRun(), t.ensureTick())
+}
+
+// ensureTick starts the 1 s tick while the tab is visible and there is work
+// for it (the first query or following).
 func (t *Tab) ensureTick() tea.Cmd {
-	if t.ticking || (t.loaded && !t.follow) {
+	if t.ticking || !t.visible() || (t.loaded && !t.follow) {
 		return nil
 	}
 	t.ticking = true
@@ -164,6 +175,9 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 			return nil
 		}
 		t.ticking = false
+		if !t.visible() {
+			return nil // hidden: stop until Activated restarts it
+		}
 		return tea.Batch(t.maybeRun(), t.ensureTick())
 	case core.RefreshMsg:
 		if t.visible() {

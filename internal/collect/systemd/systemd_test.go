@@ -394,3 +394,130 @@ func TestDashTile(t *testing.T) {
 		}
 	}
 }
+
+func TestNewestKernelByVersion(t *testing.T) {
+	// An older kernel installed last (e.g. a downgrade or reinstall) must not
+	// hide the higher version.
+	ks := []InstalledKernel{
+		{Release: "7.3.3-200.fc44.x86_64", Installed: time.Unix(100, 0)},
+		{Release: "7.10.1-200.fc44.x86_64", Installed: time.Unix(200, 0)},
+		{Release: "7.2.15-200.fc44.x86_64", Installed: time.Unix(300, 0)},
+	}
+	if n, _ := NewestKernel(ks); n.Release != "7.10.1-200.fc44.x86_64" {
+		t.Errorf("newest %v", n)
+	}
+	cases := []struct {
+		running, newest string
+		want            bool
+	}{
+		{"7.10.1-200.fc44.x86_64", "7.10.1-200.fc44.x86_64", false},
+		{"7.10.1-200.fc44.x86_64+debug", "7.10.1-200.fc44.x86_64", false},
+		{"7.3.3-200.fc44.x86_64+debug", "7.10.1-200.fc44.x86_64", true},
+		{"7.3.3-200.fc44.x86_64", "7.10.1-200.fc44.x86_64", true},
+		{"7.11.0-1.fc44.x86_64", "7.10.1-200.fc44.x86_64", false}, // custom newer build
+	}
+	for _, c := range cases {
+		if got := KernelOutdated(c.running, c.newest); got != c.want {
+			t.Errorf("KernelOutdated(%q, %q) = %v", c.running, c.newest, got)
+		}
+	}
+}
+
+func TestCollectRunningDebugKernel(t *testing.T) {
+	sys, usr := fakeBuses()
+	col, _ := newTestCollector(t, sys, usr)
+	col.OSRelease = func() (string, error) { return "7.3.3-200.fc44.x86_64+debug", nil }
+	s, err := col.Collect(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Reboot.Needed || s.Reboot.Kernel {
+		t.Errorf("debug variant of the newest kernel flagged: %+v", s.Reboot)
+	}
+}
+
+// ctxConn is a Conn that fails once the context it was dialled with ends,
+// like a godbus connection does.
+type ctxConn struct {
+	*fakeConn
+	dialCtx context.Context
+}
+
+func (c *ctxConn) ListUnitsFilteredContext(ctx context.Context, states []string) ([]sd.UnitStatus, error) {
+	if c.dialCtx.Err() != nil {
+		return nil, errors.New("dbus: connection closed by user")
+	}
+	return c.fakeConn.ListUnitsFilteredContext(ctx, states)
+}
+
+func (c *ctxConn) ListUnitsByPatternsContext(ctx context.Context, states, patterns []string) ([]sd.UnitStatus, error) {
+	if c.dialCtx.Err() != nil {
+		return nil, errors.New("dbus: connection closed by user")
+	}
+	return c.fakeConn.ListUnitsByPatternsContext(ctx, states, patterns)
+}
+
+func TestConnOutlivesPollContext(t *testing.T) {
+	sys, usr := fakeBuses()
+	col, _ := newTestCollector(t, sys, usr)
+	dials := 0
+	col.Dial = func(ctx context.Context, s Scope) (Conn, error) {
+		dials++
+		if s == User {
+			return &ctxConn{usr, ctx}, nil
+		}
+		return &ctxConn{sys, ctx}, nil
+	}
+	for i := 0; i < 2; i++ {
+		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+		s, err := col.Collect(ctx)
+		cancel()
+		if err != nil || s.SystemErr != "" || s.UserErr != "" {
+			t.Fatalf("poll %d: err %v system %q user %q", i, err, s.SystemErr, s.UserErr)
+		}
+	}
+	if dials != 2 { // once per scope
+		t.Errorf("dialled %d times, want 2", dials)
+	}
+}
+
+func TestSlowDialPickedUpNextPoll(t *testing.T) {
+	sys, usr := fakeBuses()
+	col, _ := newTestCollector(t, sys, usr)
+	release := make(chan struct{})
+	col.Dial = func(_ context.Context, s Scope) (Conn, error) {
+		if s == User {
+			<-release
+			return usr, nil
+		}
+		return sys, nil
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Millisecond)
+	s, _ := col.Collect(ctx)
+	cancel()
+	if !strings.Contains(s.UserErr, "connecting") || s.SystemErr != "" {
+		t.Fatalf("first poll: system %q user %q", s.SystemErr, s.UserErr)
+	}
+	close(release)
+	s, _ = col.Collect(context.Background())
+	if s.UserErr != "" {
+		t.Fatalf("second poll user %q", s.UserErr)
+	}
+	if nu := len(s.Failed); nu != 1 {
+		t.Errorf("failed %d", nu)
+	}
+}
+
+func TestFailedSortedSystemFirstWhenReusingPrevious(t *testing.T) {
+	sys, usr := fakeBuses()
+	sys.failed = []sd.UnitStatus{{Name: "zz-sys.service", LoadState: "loaded", ActiveState: "failed", SubState: "failed"}}
+	col, _ := newTestCollector(t, sys, usr)
+	if _, err := col.Collect(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+	sys.err = errors.New("connection reset") // system keeps its previous list
+	s, _ := col.Collect(context.Background())
+	if len(s.Failed) != 2 || s.Failed[0].Scope != System || s.Failed[1].Scope != User {
+		t.Errorf("order %+v", s.Failed)
+	}
+}
