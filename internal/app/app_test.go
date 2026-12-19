@@ -35,6 +35,8 @@ func newTestModel(t *testing.T) *Model {
 
 func key(s string) tea.KeyMsg { return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)} }
 
+var ctrlT = tea.KeyMsg{Type: tea.KeyCtrlT}
+
 func TestTabSwitchAndTheme(t *testing.T) {
 	m := newTestModel(t)
 	m.Update(key("2"))
@@ -49,7 +51,11 @@ func TestTabSwitchAndTheme(t *testing.T) {
 	if m.ctx.Theme.Name != "dark" {
 		t.Fatalf("t toggled the theme")
 	}
-	m.Update(key("T"))
+	m.Update(key("T")) // not a global key either
+	if m.ctx.Theme.Name != "dark" {
+		t.Fatalf("T toggled the theme")
+	}
+	m.Update(ctrlT)
 	if m.ctx.Theme.Name != "light" || m.ctx.Config.Theme != "light" {
 		t.Fatalf("theme = %s", m.ctx.Theme.Name)
 	}
@@ -245,13 +251,13 @@ func TestSystemdTimersKeyNotShadowed(t *testing.T) {
 	if out := ansi.Strip(m.View()); !strings.Contains(out, "fstrim-unique") || strings.Contains(out, "broken-unit") {
 		t.Fatalf("t should show timers:\n%s", out)
 	}
-	m.Update(key("T"))
+	m.Update(ctrlT)
 	if m.ctx.Theme.Name != "light" {
-		t.Fatal("T should toggle the theme")
+		t.Fatal("ctrl+t should toggle the theme")
 	}
 }
 
-func TestThemeKeyYieldsToTabBinding(t *testing.T) {
+func TestTabKeepsT(t *testing.T) {
 	m := newTestModel(t)
 	kt := &rowTab{title: "Tree", help: []core.KeyHelp{{Key: "T", Desc: "tree view"}}}
 	m.tabs = append(m.tabs, kt)
@@ -300,7 +306,7 @@ func TestInvalidConfigFlashedAndNotOverwritten(t *testing.T) {
 	if out := ansi.Strip(m.View()); !strings.Contains(out, "config not loaded") {
 		t.Fatalf("startup warning missing:\n%s", out)
 	}
-	m.Update(key("T"))
+	m.Update(ctrlT)
 	if !strings.Contains(m.status, "not saved") {
 		t.Fatalf("status %q", m.status)
 	}

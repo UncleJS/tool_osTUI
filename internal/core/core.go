@@ -74,7 +74,7 @@ type (
 	RefreshMsg struct{}
 	// CheckUpdatesMsg asks the updates module to run a check now ("u").
 	CheckUpdatesMsg struct{}
-	// ThemeChangedMsg is sent after the theme toggled ("T").
+	// ThemeChangedMsg is sent after the theme toggled ("ctrl+t").
 	ThemeChangedMsg struct{}
 )
 

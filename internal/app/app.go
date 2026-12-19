@@ -37,10 +37,9 @@ type Model struct {
 
 type clockMsg time.Time
 
-// themeKey toggles the theme. It is "T", not "t", because tabs use "t"
-// (systemd: timers); a tab that binds "T" itself (processes: tree view,
-// logs: time range) keeps it, see tabBinds.
-const themeKey = "T"
+// themeKey toggles the theme. It is a control key because tabs use both
+// "t" (systemd: timers) and "T" (processes: tree view, logs: time range).
+const themeKey = "ctrl+t"
 
 // flashFor is how long a status message stays in the footer; startupFlashFor
 // is used for the config warning shown at start.
@@ -155,9 +154,6 @@ func (m *Model) handleKey(k tea.KeyMsg) tea.Cmd {
 	case "shift+tab", "left", "h":
 		return m.setActive((m.active - 1 + len(m.tabs)) % len(m.tabs))
 	case themeKey:
-		if tabBinds(tab, s) {
-			break
-		}
 		m.ctx.Theme.Toggle()
 		m.ctx.Config.Theme = m.ctx.Theme.Name
 		if err := state.SaveConfig(m.ctx.Paths, m.ctx.Config); err != nil {
@@ -181,18 +177,6 @@ func (m *Model) handleKey(k tea.KeyMsg) tea.Cmd {
 		}
 	}
 	return tab.Update(k)
-}
-
-// tabBinds reports whether the tab lists key among its own keys right now.
-func tabBinds(t core.Tab, key string) bool {
-	for _, h := range t.Help() {
-		for _, sg := range keySegments(h.Key) {
-			if sg.key == key {
-				return true
-			}
-		}
-	}
-	return false
 }
 
 // View renders tab bar, body and footer and records the mouse zones.
@@ -273,7 +257,7 @@ func (m *Model) helpView(w, h int) string {
 		key("S-tab / ←  h", "previous tab"),
 		key("r", "refresh everything now"),
 		key("u", "check for updates now"),
-		key(themeKey, "toggle dark/light theme (saved; tabs with their own T keep it)"),
+		key(themeKey, "toggle dark/light theme (saved)"),
 		key("?  esc", "close this help"),
 		key("q  ctrl+c", "quit"),
 	}
@@ -423,6 +407,8 @@ func keyMsg(s string) tea.KeyMsg {
 		return tea.KeyMsg{Type: tea.KeyHome}
 	case "end":
 		return tea.KeyMsg{Type: tea.KeyEnd}
+	case themeKey:
+		return tea.KeyMsg{Type: tea.KeyCtrlT}
 	}
 	return tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune(s)}
 }
@@ -476,7 +462,7 @@ func arrows(p string) bool {
 // sendable key (ranges like "0-7", chords like "ctrl+c").
 func hintKey(p string) string {
 	switch p {
-	case "enter", "esc", "tab", "home", "end", "pgup":
+	case "enter", "esc", "tab", "home", "end", "pgup", themeKey:
 		return p
 	case "pgdn", "pgdown":
 		return "pgdown"

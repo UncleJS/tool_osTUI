@@ -42,7 +42,7 @@ that needs root shows `n/a (needs privilege)`.
   time range, text search, follow mode and a detail view.
 - **Processes**, **Network**, **Podman**, **systemd**, **Storage** and
   **Security** views (see [Tabs](#tabs)).
-- Dark theme by default, light theme on `T`, saved in the config file.
+- Dark theme by default, light theme on `ctrl+t`, saved in the config file.
 - Times are shown in local time as `yyyy-MM-dd HH:mm:ss`; stored timestamps
   are UTC.
 
@@ -89,7 +89,7 @@ ostui --version       print the version
 | `1`–`9`, `tab` / `shift+tab`, `l` / `h` | switch tab |
 | `r` | refresh the current data |
 | `u` | check for updates now |
-| `T` | toggle dark / light theme (on Processes and Logs, `T` keeps its tab meaning) |
+| `ctrl+t` | toggle dark / light theme |
 | `?` | help (shows the keys of the active tab) |
 | `q`, `ctrl+c` | quit |
 
