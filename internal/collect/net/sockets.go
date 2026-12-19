@@ -13,6 +13,8 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+
+	"github.com/UncleJS/tool_osTUI/internal/ui"
 )
 
 const (
@@ -137,8 +139,13 @@ func (c *SocketCollector) Collect(ctx context.Context) (Sockets, error) {
 	}
 	if len(want) > 0 {
 		found := scanFDs(ctx, c.ProcRoot, want)
+		complete := ctx.Err() == nil
 		for ino := range want {
-			c.owners[ino] = found[ino] // zero owner = not visible
+			// A cancelled scan did not look everywhere: cache only what
+			// it found, so the rest is looked up again next time.
+			if o, ok := found[ino]; ok || complete {
+				c.owners[ino] = o // zero owner = not visible
+			}
 		}
 	}
 
@@ -210,7 +217,7 @@ func scanFDs(ctx context.Context, procRoot string, want map[uint64]bool) map[uin
 			if comm == "" {
 				comm = "-"
 				if b, err := os.ReadFile(filepath.Join(procRoot, name, "comm")); err == nil {
-					comm = strings.TrimSpace(string(b))
+					comm = ui.Sanitize(strings.TrimSpace(string(b)))
 				}
 			}
 			found[ino] = owner{pid: pid, name: comm}

@@ -12,14 +12,19 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/UncleJS/tool_osTUI/internal/ui"
 )
 
 // Journal command lines (also the execx.Fake keys in tests).
 var (
 	AVCArgs = []string{"_TRANSPORT=audit", "_AUDIT_TYPE=1400", "--since", "-24h", "-o", "json", "--no-pager",
 		"--output-fields=MESSAGE,_COMM,_AUDIT_FIELD_SCONTEXT,_AUDIT_FIELD_TCONTEXT,_AUDIT_FIELD_TCLASS,_AUDIT_FIELD_PERMISSIVE,_AUDIT_FIELD_NAME,_AUDIT_FIELD_PATH"}
-	// FailedPattern matches pam, sshd and su authentication failures.
-	FailedPattern = `authentication failure;|Failed password for|Invalid user \S+ from|FAILED SU`
+	// FailedPattern matches pam, sshd and su authentication failures. sshd's
+	// "Invalid user X from H" is not matched: for a password attempt sshd
+	// also logs "Failed password for invalid user X from H", which is
+	// counted, so matching both would count one attempt twice.
+	FailedPattern = `authentication failure;|Failed password for|FAILED SU`
 	FailedArgs    = []string{"--since", "-24h", "-o", "json", "--no-pager", "--output-fields=MESSAGE,SYSLOG_IDENTIFIER,_COMM", "-g", FailedPattern}
 )
 
@@ -52,7 +57,12 @@ type FailedLogin struct {
 // arrays (non-UTF-8) or arrays of strings (repeated fields).
 type jentry map[string]json.RawMessage
 
-func (e jentry) str(k string) string {
+// str returns field k with terminal control characters neutralised
+// (ui.Sanitize): messages, user and host names in failed logins are chosen
+// by whoever attempts the login, and the byte-array form carries raw bytes.
+func (e jentry) str(k string) string { return ui.Sanitize(e.rawStr(k)) }
+
+func (e jentry) rawStr(k string) string {
 	raw, ok := e[k]
 	if !ok {
 		return ""
@@ -100,13 +110,12 @@ func parseJSONLines(b []byte, fn func(jentry)) {
 }
 
 var (
-	permRe   = regexp.MustCompile(`\{\s*([^}]*?)\s*\}`)
-	kvRe     = regexp.MustCompile(`\b(comm|scontext|tcontext|tclass|name|path|permissive)=("[^"]*"|\S+)`)
-	pamRe    = regexp.MustCompile(`pam_unix\(([^:)]+):auth\): authentication failure;(.*)`)
-	pamKVRe  = regexp.MustCompile(`\b(rhost|user|tty|ruser|logname)=(\S*)`)
-	sshRe    = regexp.MustCompile(`Failed password for (?:invalid user )?(\S+) from (\S+)`)
-	sshInvRe = regexp.MustCompile(`Invalid user (\S*) from (\S+)`)
-	suRe     = regexp.MustCompile(`FAILED SU \(to (\S+)\) (\S+) on (\S+)`)
+	permRe  = regexp.MustCompile(`\{\s*([^}]*?)\s*\}`)
+	kvRe    = regexp.MustCompile(`\b(comm|scontext|tcontext|tclass|name|path|permissive)=("[^"]*"|\S+)`)
+	pamRe   = regexp.MustCompile(`pam_unix\(([^:)]+):auth\): authentication failure;(.*)`)
+	pamKVRe = regexp.MustCompile(`\b(rhost|user|tty|ruser|logname)=(\S*)`)
+	sshRe   = regexp.MustCompile(`Failed password for (?:invalid user )?(\S+) from (\S+)`)
+	suRe    = regexp.MustCompile(`FAILED SU \(to (\S+)\) (\S+) on (\S+)`)
 )
 
 func unquote(s string) string { return strings.Trim(s, `"`) }
@@ -198,9 +207,6 @@ func ParseFailed(b []byte, keep int) (int, []FailedLogin) {
 			}
 		case sshRe.MatchString(msg):
 			m := sshRe.FindStringSubmatch(msg)
-			f.Service, f.User, f.Source = "sshd", m[1], m[2]
-		case sshInvRe.MatchString(msg):
-			m := sshInvRe.FindStringSubmatch(msg)
 			f.Service, f.User, f.Source = "sshd", m[1], m[2]
 		case suRe.MatchString(msg):
 			m := suRe.FindStringSubmatch(msg)

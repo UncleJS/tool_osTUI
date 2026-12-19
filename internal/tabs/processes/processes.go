@@ -439,8 +439,9 @@ func (t *Tab) detailView(w, h int) string {
 	var lines []string
 	lines = append(lines, wrap(label("cmd")+th.S().Render(cmd), innerW, 2)...)
 	lines = append(lines,
-		label("exe")+th.S().Render(d.Exe),
-		label("cwd")+th.S().Render(d.Cwd),
+		// exe/cwd are paths the process owner chose: never print them raw.
+		label("exe")+th.S().Render(ui.Sanitize(d.Exe)),
+		label("cwd")+th.S().Render(ui.Sanitize(d.Cwd)),
 		label("user")+th.S().Render(p.User)+label("  state")+th.S().Render(fmt.Sprintf("%c (%s)", p.State, proc.StateName(p.State)))+
 			label("  ppid")+th.S().Render(strconv.Itoa(p.PPID))+label("  threads")+th.S().Render(strconv.Itoa(p.Threads)),
 		label("cpu")+th.S().Render(fmt.Sprintf("%.1f%% (%.1f%% of total)", p.CPU, p.CPUShare))+

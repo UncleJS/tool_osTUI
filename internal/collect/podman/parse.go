@@ -12,6 +12,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"github.com/UncleJS/tool_osTUI/internal/ui"
 )
 
 // unixTS accepts a unix-seconds number or an RFC 3339 string (podman has
@@ -78,15 +80,17 @@ func ParseContainers(b []byte) ([]Container, error) {
 	}
 	out := make([]Container, 0, len(raw))
 	for _, r := range raw {
+		// Display strings are sanitized (ui.Sanitize): image names,
+		// commands and mount paths are free text that can carry escapes.
 		c := Container{
-			ID: r.ID, Image: r.Image, ImageID: r.ImageID, Command: r.Command,
-			State: strings.ToLower(r.State), Status: r.Status, Health: healthFromStatus(r.Status),
-			PodID: r.Pod, PodName: r.PodName, Infra: r.IsInfra, Labels: r.Labels, Mounts: r.Mounts,
+			ID: r.ID, Image: ui.Sanitize(r.Image), ImageID: r.ImageID, Command: ui.SanitizeAll(r.Command),
+			State: strings.ToLower(ui.Sanitize(r.State)), Status: ui.Sanitize(r.Status), Health: healthFromStatus(r.Status),
+			PodID: r.Pod, PodName: ui.Sanitize(r.PodName), Infra: r.IsInfra, Labels: r.Labels, Mounts: ui.SanitizeAll(r.Mounts),
 			Created: r.Created.Time, Started: r.StartedAt.Time, Exited: r.ExitedAt.Time,
 			ExitCode: r.ExitCode, Restarts: r.Restarts,
 		}
 		if len(r.Names) > 0 {
-			c.Name = r.Names[0]
+			c.Name = ui.Sanitize(r.Names[0])
 		}
 		for _, p := range r.Ports {
 			c.Ports = append(c.Ports, Port{HostIP: p.HostIP, HostPort: p.HostPort, ContainerPort: p.ContainerPort, Range: max(1, p.Range), Protocol: p.Protocol})
@@ -143,7 +147,7 @@ func ParsePods(b []byte) ([]Pod, error) {
 	}
 	out := make([]Pod, 0, len(raw))
 	for _, r := range raw {
-		p := Pod{ID: r.ID, Name: r.Name, Status: r.Status, Created: r.Created.Time, InfraID: r.InfraID, Containers: len(r.Containers)}
+		p := Pod{ID: r.ID, Name: ui.Sanitize(r.Name), Status: ui.Sanitize(r.Status), Created: r.Created.Time, InfraID: r.InfraID, Containers: len(r.Containers)}
 		for _, c := range r.Containers {
 			if strings.EqualFold(c.Status, "running") {
 				p.Running++
@@ -182,7 +186,7 @@ func ParseImages(b []byte) ([]Image, error) {
 			continue
 		}
 		seen[r.ID] = true
-		out = append(out, Image{ID: r.ID, Names: r.Names, Size: uint64(max(0, r.Size)), Created: r.Created.Time,
+		out = append(out, Image{ID: r.ID, Names: ui.SanitizeAll(r.Names), Size: uint64(max(0, r.Size)), Created: r.Created.Time,
 			Dangling: r.Dangling || len(r.Names) == 0, Containers: r.Containers})
 	}
 	sort.SliceStable(out, func(i, j int) bool {
@@ -241,6 +245,9 @@ func ParseStats(b []byte) ([]Stat, error) {
 		if err := json.Unmarshal(b, &out); err != nil {
 			return nil, fmt.Errorf("podman stats: %w", err)
 		}
+		for i := range out {
+			out[i].Name = ui.Sanitize(out[i].Name)
+		}
 		return out, nil
 	}
 	var out []Stat
@@ -255,6 +262,7 @@ func ParseStats(b []byte) ([]Stat, error) {
 		if err := json.Unmarshal(line, &s); err != nil {
 			return nil, fmt.Errorf("podman stats: %w", err)
 		}
+		s.Name = ui.Sanitize(s.Name)
 		out = append(out, s)
 	}
 	return out, sc.Err()

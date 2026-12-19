@@ -10,19 +10,56 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
 	"os/exec"
 	"strings"
 	"sync"
+	"syscall"
+	"time"
 )
 
 // ErrNotInstalled is returned when the command is not on PATH.
 var ErrNotInstalled = errors.New("not installed")
+
+// Output caps: anything a command writes beyond these is discarded (the
+// command keeps running) and Result.Truncated is set.
+const (
+	MaxStdout = 16 << 20
+	MaxStderr = 1 << 20
+)
+
+// WaitDelay is how long Run waits for a command's output pipes to close
+// after it was killed or exited (a background grandchild may hold them).
+const WaitDelay = 2 * time.Second
 
 // Result is the outcome of one command.
 type Result struct {
 	Stdout   []byte
 	Stderr   []byte
 	ExitCode int
+	// Truncated is set when stdout or stderr exceeded MaxStdout/MaxStderr
+	// and was cut. Parsers see a prefix of the output: line-based ones
+	// still work, JSON ones fail with a parse error.
+	Truncated bool
+}
+
+// capWriter keeps the first max bytes written and silently drops the rest,
+// so the writer never blocks the command.
+type capWriter struct {
+	buf       bytes.Buffer
+	max       int
+	truncated bool
+}
+
+func (w *capWriter) Write(p []byte) (int, error) {
+	if room := w.max - w.buf.Len(); room < len(p) {
+		w.truncated = true
+		if room > 0 {
+			w.buf.Write(p[:room])
+		}
+		return len(p), nil
+	}
+	return w.buf.Write(p)
 }
 
 // Runner runs commands. Implementations must be safe for concurrent use.
@@ -37,6 +74,8 @@ type Runner interface {
 }
 
 // OS runs real processes. Commands get LC_ALL=C for parseable output.
+// Each command runs in its own process group; when the context ends the
+// whole group is killed, so children it spawned cannot keep Run blocked.
 type OS struct{}
 
 // Run implements Runner.
@@ -46,12 +85,29 @@ func (OS) Run(ctx context.Context, name string, args ...string) (Result, error) 
 	}
 	cmd := exec.CommandContext(ctx, name, args...)
 	cmd.Env = append(cmd.Environ(), "LC_ALL=C", "LANG=C", "NO_COLOR=1")
-	var out, errb bytes.Buffer
-	cmd.Stdout, cmd.Stderr = &out, &errb
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error {
+		// Negative pid: the process group led by the command.
+		if err := syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL); err != nil {
+			if errors.Is(err, syscall.ESRCH) {
+				return os.ErrProcessDone
+			}
+			return err
+		}
+		return nil
+	}
+	cmd.WaitDelay = WaitDelay
+	out, errb := &capWriter{max: MaxStdout}, &capWriter{max: MaxStderr}
+	cmd.Stdout, cmd.Stderr = out, errb
 	err := cmd.Run()
-	res := Result{Stdout: out.Bytes(), Stderr: errb.Bytes()}
+	res := Result{Stdout: out.buf.Bytes(), Stderr: errb.buf.Bytes(), Truncated: out.truncated || errb.truncated}
 	if ctx.Err() != nil {
 		return res, fmt.Errorf("%s: %w", name, ctx.Err())
+	}
+	if errors.Is(err, exec.ErrWaitDelay) {
+		// The command exited successfully but something it left running
+		// still held its output open; keep what was read.
+		return res, nil
 	}
 	var ee *exec.ExitError
 	if errors.As(err, &ee) {
@@ -107,12 +163,21 @@ func (f *Fake) Run(_ context.Context, name string, args ...string) (Result, erro
 	return Result{}, fmt.Errorf("%s: %w", name, ErrNotInstalled)
 }
 
-// LookPath implements Runner: a binary "exists" if any registered command uses it.
+// LookPath implements Runner: a binary "exists" if any registered command
+// (in Results or Errors) uses it, as with OS, where a command that fails to
+// run is still on PATH. An Errors entry wrapping ErrNotInstalled does not
+// count.
 func (f *Fake) LookPath(name string) bool {
 	f.mu.Lock()
 	defer f.mu.Unlock()
+	uses := func(k string) bool { return k == name || strings.HasPrefix(k, name+" ") }
 	for k := range f.Results {
-		if k == name || strings.HasPrefix(k, name+" ") {
+		if uses(k) {
+			return true
+		}
+	}
+	for k, err := range f.Errors {
+		if uses(k) && !errors.Is(err, ErrNotInstalled) {
 			return true
 		}
 	}

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/UncleJS/tool_osTUI/internal/execx"
+	"github.com/UncleJS/tool_osTUI/internal/ui"
 )
 
 // Mount is one mount from `podman container inspect`.
@@ -111,25 +112,25 @@ func ParseInspect(b []byte) (Detail, error) {
 	}
 	r := raw[0]
 	d := Detail{
-		ID: r.ID, Name: r.Name, ImageName: r.ImageName, Path: r.Path, Args: r.Args,
-		Cmd: r.Config.Cmd, WorkingDir: r.Config.WorkingDir, User: r.Config.User,
-		Labels: len(r.Config.Labels), RestartCount: r.RestartCount, StateError: r.State.Error,
+		ID: r.ID, Name: ui.Sanitize(r.Name), ImageName: ui.Sanitize(r.ImageName), Path: ui.Sanitize(r.Path), Args: ui.SanitizeAll(r.Args),
+		Cmd: ui.SanitizeAll(r.Config.Cmd), WorkingDir: ui.Sanitize(r.Config.WorkingDir), User: ui.Sanitize(r.Config.User),
+		Labels: len(r.Config.Labels), RestartCount: r.RestartCount, StateError: ui.Sanitize(r.State.Error),
 		Created: parseTime(r.Created), Started: parseTime(r.State.StartedAt), Finished: parseTime(r.State.FinishedAt),
 	}
 	if len(r.Config.Entrypoint) > 0 {
 		var list []string
 		var one string
 		if json.Unmarshal(r.Config.Entrypoint, &list) == nil {
-			d.Entrypoint = list
+			d.Entrypoint = ui.SanitizeAll(list)
 		} else if json.Unmarshal(r.Config.Entrypoint, &one) == nil && one != "" {
-			d.Entrypoint = []string{one}
+			d.Entrypoint = []string{ui.Sanitize(one)}
 		}
 	}
 	if r.State.Health != nil {
-		d.Health, d.FailingStreak = r.State.Health.Status, r.State.Health.FailingStreak
+		d.Health, d.FailingStreak = ui.Sanitize(r.State.Health.Status), r.State.Health.FailingStreak
 	}
 	for _, m := range r.Mounts {
-		d.Mounts = append(d.Mounts, Mount{Type: m.Type, Name: m.Name, Source: m.Source, Destination: m.Destination, RW: m.RW})
+		d.Mounts = append(d.Mounts, Mount{Type: ui.Sanitize(m.Type), Name: ui.Sanitize(m.Name), Source: ui.Sanitize(m.Source), Destination: ui.Sanitize(m.Destination), RW: m.RW})
 	}
 	return d, nil
 }
@@ -141,7 +142,7 @@ func Inspect(ctx context.Context, r execx.Runner, id string) (Detail, error) {
 		return Detail{}, err
 	}
 	if res.ExitCode != 0 {
-		msg := strings.TrimSpace(string(res.Stderr))
+		msg := ui.Sanitize(strings.TrimSpace(string(res.Stderr)))
 		if msg == "" {
 			msg = fmt.Sprintf("exit status %d", res.ExitCode)
 		}

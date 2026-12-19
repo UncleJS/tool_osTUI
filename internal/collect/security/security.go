@@ -124,6 +124,10 @@ func journal(ctx context.Context, run execx.Runner, args []string) ([]byte, stri
 	}
 	if res.ExitCode != 0 && len(bytes.TrimSpace(res.Stdout)) == 0 {
 		if res.ExitCode == 1 && strings.TrimSpace(string(res.Stderr)) == "" {
+			// No matches. Limitation: for the AVC query this is also what
+			// journalctl reports when journald does not collect audit
+			// records at all (audit disabled, or auditd keeps them to
+			// itself), so an AVC count of 0 can mean "not collected".
 			return nil, "" // no matches
 		}
 		if s := firstLine(string(res.Stderr)); s != "" {

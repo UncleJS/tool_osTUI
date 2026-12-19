@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/UncleJS/tool_osTUI/internal/execx"
+	"github.com/UncleJS/tool_osTUI/internal/ui"
 )
 
 // Login history command lines.
@@ -62,7 +63,9 @@ func ParseLast(b []byte, keep int) []Login {
 		if m == nil || skipUsr[m[1]] {
 			continue
 		}
-		l := Login{User: m[1], TTY: strings.TrimSpace(m[2]), Host: m[3], Time: parseISO(m[4])}
+		// User, tty and host come from wtmp; a remote host name is chosen by
+		// whoever controls its DNS, so neutralise control characters.
+		l := Login{User: ui.Sanitize(m[1]), TTY: ui.Sanitize(strings.TrimSpace(m[2])), Host: ui.Sanitize(m[3]), Time: parseISO(m[4])}
 		if strings.HasPrefix(l.TTY, "tmux(") {
 			continue
 		}
@@ -73,6 +76,10 @@ func ParseLast(b []byte, keep int) []Login {
 		switch {
 		case strings.HasPrefix(rest, "still"):
 			l.Status = "still logged in"
+		case strings.HasPrefix(rest, "gone"):
+			// "gone - no logout": the session's process is gone but no
+			// logout was recorded, so there is no end time.
+			l.Status = "gone"
 		case endRe.MatchString(rest):
 			e := endRe.FindStringSubmatch(rest)[1]
 			if t := parseISO(e); !t.IsZero() {
@@ -169,10 +176,8 @@ func ParseIsEnabled(b []byte) (timer, state string) {
 			break
 		}
 		switch l {
-		case "enabled", "enabled-runtime", "static", "alias", "linked", "linked-runtime":
-			if l == "enabled" || l == "enabled-runtime" {
-				return Timers[i], "enabled"
-			}
+		case "enabled", "enabled-runtime":
+			return Timers[i], "enabled"
 		case "disabled", "masked", "masked-runtime", "indirect", "generated", "transient":
 			state = l
 		}

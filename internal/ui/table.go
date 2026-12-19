@@ -18,7 +18,11 @@ type Column struct {
 }
 
 // Table is a scrollable, selectable table that renders to an exact w×h.
-// Cells may contain ANSI styling; the selected row is re-styled as a whole.
+// Cells may contain SGR styling (lipgloss output); the selected row is
+// re-styled as a whole. As a backstop against terminal escape injection,
+// View keeps only SGR sequences in cells and neutralises every other escape
+// and control character (see sanitizeStyled); cell data should still be
+// sanitized where it is collected (Sanitize).
 type Table struct {
 	Cols   []Column
 	Rows   [][]string
@@ -113,7 +117,7 @@ func (t *Table) View(th *Theme, w, h int) string {
 		for j, c := range t.Cols {
 			v := ""
 			if j < len(t.Rows[i]) {
-				v = t.Rows[i][j]
+				v = sanitizeStyled(t.Rows[i][j])
 			}
 			if i == t.Cursor {
 				v = ansi.Strip(v)

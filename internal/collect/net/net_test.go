@@ -176,6 +176,40 @@ func TestSocketOwners(t *testing.T) {
 	}
 }
 
+// A scan cut short by cancellation must not cache the inodes it did not
+// reach as "not visible".
+func TestSocketOwnersCancelledScan(t *testing.T) {
+	root := fakeProc(t)
+	root0 := 0
+	c := &SocketCollector{ProcRoot: root, UID: &root0, LookupUser: func(uid int) string { return "u" + strconv.Itoa(uid) }}
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	s, err := c.Collect(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s.Resolved != 0 || len(c.owners) != 0 {
+		t.Fatalf("cancelled scan cached %+v", c.owners)
+	}
+	s, _ = c.Collect(context.Background())
+	if s.Resolved != 2 {
+		t.Fatalf("next scan resolved %d, want 2", s.Resolved)
+	}
+}
+
+func TestSocketOwnerNameSanitized(t *testing.T) {
+	root := fakeProc(t)
+	os.WriteFile(filepath.Join(root, "1000", "comm"), []byte("evil\x1b]0;x\x07\n"), 0o644)
+	root0 := 0
+	c := &SocketCollector{ProcRoot: root, UID: &root0, LookupUser: func(uid int) string { return "u" + strconv.Itoa(uid) }}
+	s, _ := c.Collect(context.Background())
+	for _, x := range s.List {
+		if x.PID == 1000 && x.Process != "evil?]0;x?" {
+			t.Fatalf("process %q", x.Process)
+		}
+	}
+}
+
 func TestIsVirtual(t *testing.T) {
 	sys := t.TempDir()
 	os.MkdirAll(filepath.Join(sys, "class", "net"), 0o755)

@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"os"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -56,7 +57,7 @@ func TestParseAVC(t *testing.T) {
 func TestParseFailed(t *testing.T) {
 	n, f := ParseFailed([]byte(read(t, "testdata/failed.json")), Keep)
 	if n != 6 {
-		t.Fatalf("count %d, want 6 (pam sshd and unrelated skipped): %+v", n, f)
+		t.Fatalf("count %d, want 6 (pam sshd, sshd \"Invalid user\" and unrelated skipped): %+v", n, f)
 	}
 	want := []FailedLogin{
 		{Service: "sshd", User: "admin", Source: "198.51.100.9"},
@@ -77,9 +78,43 @@ func TestParseFailed(t *testing.T) {
 	}
 }
 
+// sshd logs "Invalid user X from H" and "Failed password for invalid user X
+// from H" for one attempt; it must be counted once.
+func TestParseFailedInvalidUserCountedOnce(t *testing.T) {
+	in := `{"__REALTIME_TIMESTAMP":"1","MESSAGE":"Invalid user bob from 192.0.2.1 port 1"}
+{"__REALTIME_TIMESTAMP":"2","MESSAGE":"Failed password for invalid user bob from 192.0.2.1 port 1 ssh2"}`
+	n, f := ParseFailed([]byte(in), Keep)
+	if n != 1 || f[0].User != "bob" || f[0].Source != "192.0.2.1" {
+		t.Fatalf("%d %+v", n, f)
+	}
+	if strings.Contains(FailedPattern, "Invalid user") {
+		t.Error("journal filter still matches the Invalid user line")
+	}
+}
+
+// Journal fields (string or byte-array form) must come out without
+// terminal control characters.
+func TestJournalFieldsSanitized(t *testing.T) {
+	msg := "Failed password for \x1b]0;x\x07evil\x1b[1z from 203.0.113.9\x1b]52;c;cm0K\a port 1 ssh2"
+	nums := make([]string, 0, len(msg))
+	for _, c := range []byte(msg) {
+		nums = append(nums, strconv.Itoa(int(c)))
+	}
+	in := `{"__REALTIME_TIMESTAMP":"1","MESSAGE":[` + strings.Join(nums, ",") + `]}`
+	n, f := ParseFailed([]byte(in), Keep)
+	if n != 1 {
+		t.Fatalf("count %d", n)
+	}
+	for _, s := range []string{f[0].User, f[0].Source, f[0].Message} {
+		if strings.ContainsAny(s, "\x1b\x07") {
+			t.Errorf("control character in %q", s)
+		}
+	}
+}
+
 func TestParseLast(t *testing.T) {
 	l := ParseLast([]byte(read(t, "testdata/last.txt")), 10)
-	if len(l) != 5 {
+	if len(l) != 6 {
 		t.Fatalf("len %d: %+v", len(l), l)
 	}
 	if l[0].User != "alice" || l[0].TTY != "pts/2" || l[0].Host != "203.0.113.24" || l[0].Duration != "00:05" || l[0].End.IsZero() {
@@ -93,6 +128,11 @@ func TestParseLast(t *testing.T) {
 	}
 	if l[3].Status != "down" || l[4].Status != "crash" || l[4].User != "bob" {
 		t.Errorf("l3/l4 = %+v / %+v", l[3], l[4])
+	}
+	// "gone - no logout" has no end time and must not look like a normal
+	// ended session.
+	if l[5].User != "carol" || l[5].Status != "gone" || !l[5].End.IsZero() || l[5].Active() {
+		t.Errorf("l5 = %+v", l[5])
 	}
 	if got := ParseLast([]byte(read(t, "testdata/last.txt")), 2); len(got) != 2 {
 		t.Errorf("keep 2: %d", len(got))
@@ -117,6 +157,8 @@ func TestParseIsEnabled(t *testing.T) {
 		{"not-found\nnot-found\nnot-found\n", "", "not installed"},
 		{"disabled\nnot-found\nnot-found\n", "", "disabled"},
 		{"not-found\nenabled\nnot-found\n", "dnf-automatic.timer", "enabled"},
+		{"static\nlinked\nnot-found\n", "", "not installed"},
+		{"disabled\nstatic\nenabled-runtime\n", Timers[2], "enabled"},
 	}
 	for _, c := range cases {
 		if tm, st := ParseIsEnabled([]byte(c.in)); tm != c.timer || st != c.state {
@@ -182,7 +224,7 @@ func TestCollect(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if s.SELinux.Mode != ModeEnforcing || s.AVCCount != 3 || s.FailedCount != 6 || len(s.Logins) != 5 ||
+	if s.SELinux.Mode != ModeEnforcing || s.AVCCount != 3 || s.FailedCount != 6 || len(s.Logins) != 6 ||
 		s.Firewall.DefaultZone != "FedoraWorkstation" || s.AVCErr != "" || s.FailedErr != "" || s.LoginsErr != "" {
 		t.Fatalf("snapshot = %+v", s)
 	}

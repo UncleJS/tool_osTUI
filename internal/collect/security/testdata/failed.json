@@ -1,8 +1,10 @@
 {"__REALTIME_TIMESTAMP":"1762870000000000","SYSLOG_IDENTIFIER":"gdm-password]","_COMM":"gdm-session-wor","MESSAGE":"pam_unix(gdm-password:auth): authentication failure; logname=alice uid=0 euid=0 tty=/dev/tty1 ruser= rhost=  user=alice"}
 {"__REALTIME_TIMESTAMP":"1762873600000000","SYSLOG_IDENTIFIER":"sshd","MESSAGE":"pam_unix(sshd:auth): authentication failure; logname= uid=0 euid=0 tty=ssh ruser= rhost=203.0.113.7  user=root"}
 {"__REALTIME_TIMESTAMP":"1762873601000000","SYSLOG_IDENTIFIER":"sshd-session","MESSAGE":"Failed password for root from 203.0.113.7 port 52211 ssh2"}
+{"__REALTIME_TIMESTAMP":"1762873699900000","SYSLOG_IDENTIFIER":"sshd-session","MESSAGE":"Invalid user admin from 198.51.100.9 port 40022"}
 {"__REALTIME_TIMESTAMP":"1762873700000000","SYSLOG_IDENTIFIER":"sshd-session","MESSAGE":"Failed password for invalid user admin from 198.51.100.9 port 40022 ssh2"}
 {"__REALTIME_TIMESTAMP":"1762873699000000","SYSLOG_IDENTIFIER":"sshd-session","MESSAGE":"Invalid user oracle from 198.51.100.10 port 40023"}
+{"__REALTIME_TIMESTAMP":"1762873699100000","SYSLOG_IDENTIFIER":"sshd-session","MESSAGE":"Failed password for invalid user oracle from 198.51.100.10 port 40023 ssh2"}
 {"__REALTIME_TIMESTAMP":"1762860000000000","SYSLOG_IDENTIFIER":"su","MESSAGE":"FAILED SU (to root) alice on pts/3"}
 {"__REALTIME_TIMESTAMP":"1762850000000000","SYSLOG_IDENTIFIER":"sudo","MESSAGE":"pam_unix(sudo:auth): authentication failure; logname=alice uid=1000 euid=0 tty=/dev/pts/2 ruser=alice rhost=  user=alice"}
 {"__REALTIME_TIMESTAMP":"1762840000000000","SYSLOG_IDENTIFIER":"kernel","MESSAGE":"unrelated line"}

@@ -39,6 +39,25 @@ func TestParseStat(t *testing.T) {
 	}
 }
 
+// Process names and command lines are chosen by whoever starts the process;
+// escape sequences in them must not reach the terminal.
+func TestNameAndCmdlineSanitized(t *testing.T) {
+	line := []byte("7 (\x1b]0;x\x07\u0085\xffé) S 1 7 7 0 -1 0 0 0 0 0 1 1 0 0 20 0 1 0 5 1 1 1 1 1 0\n")
+	f, ok := parseStat(line)
+	if !ok {
+		t.Fatal("parse failed")
+	}
+	if string(f.Name) != "?]0;x????é" {
+		t.Fatalf("name %q", f.Name)
+	}
+	for _, in := range []string{"\x1b]52;c;cm0K\a", "\x1b]0;x\x07", "\x1b[1z"} {
+		got := cmdlineString([]byte("sh\x00" + in))
+		if strings.ContainsAny(got, "\x1b\x07") {
+			t.Errorf("cmdline %q", got)
+		}
+	}
+}
+
 func TestCmdlineAndHelpers(t *testing.T) {
 	if got := cmdlineString([]byte("a\x00b c\x00\x00")); got != "a b c" {
 		t.Fatalf("cmdline %q", got)

@@ -103,6 +103,13 @@ func (t *Tab) Update(msg tea.Msg) tea.Cmd {
 		return nil
 	case tea.KeyMsg:
 		return t.key(m)
+	default:
+		// Cursor blink and other textinput messages while the filter is open.
+		if t.filter.Focused() {
+			var cmd tea.Cmd
+			t.filter, cmd = t.filter.Update(msg)
+			return cmd
+		}
 	}
 	return nil
 }

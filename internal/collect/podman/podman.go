@@ -22,6 +22,7 @@ import (
 
 	"github.com/UncleJS/tool_osTUI/internal/core"
 	"github.com/UncleJS/tool_osTUI/internal/execx"
+	"github.com/UncleJS/tool_osTUI/internal/ui"
 )
 
 // Key is the store key.
@@ -240,6 +241,7 @@ func (c *Collector) run(ctx context.Context, args ...string) ([]byte, error) {
 		if i := strings.IndexByte(msg, '\n'); i >= 0 {
 			msg = msg[:i]
 		}
+		msg = ui.Sanitize(msg)
 		if msg == "" {
 			msg = fmt.Sprintf("exit status %d", res.ExitCode)
 		}

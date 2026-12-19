@@ -11,6 +11,9 @@ package proc
 
 import (
 	"time"
+	"unicode/utf8"
+
+	"github.com/UncleJS/tool_osTUI/internal/ui"
 )
 
 // Key is the store key.
@@ -94,7 +97,7 @@ type statFields struct {
 }
 
 // parseStat parses a /proc/<pid>/stat line without allocating; Name aliases
-// b. The comm field may contain spaces and parentheses, so fields are counted
+// b and is sanitized in place (see sanitizeName). The comm field may contain spaces and parentheses, so fields are counted
 // after the last ')'.
 func parseStat(b []byte) (statFields, bool) {
 	var f statFields
@@ -111,6 +114,7 @@ func parseStat(b []byte) (statFields, bool) {
 		return f, false
 	}
 	f.Name = b[lp+1 : rp]
+	sanitizeName(f.Name)
 	// Fields after ')' start at field 3 (state). idx counts from 3.
 	idx := 3
 	i := rp + 2
@@ -149,6 +153,30 @@ func parseStat(b []byte) (statFields, bool) {
 	return f, true
 }
 
+// sanitizeName neutralises terminal control characters in a comm field in
+// place, without allocating: any user can name a process "\x1b]0;…".
+// C0 controls and DEL become '?', as do the bytes of C1 controls (U+0080 to
+// U+009F, encoded C2 80..C2 9F) and of invalid UTF-8.
+func sanitizeName(b []byte) {
+	for i := 0; i < len(b); {
+		c := b[i]
+		if c < 0x80 {
+			if c < 0x20 || c == 0x7f {
+				b[i] = '?'
+			}
+			i++
+			continue
+		}
+		r, n := utf8.DecodeRune(b[i:])
+		if (r == utf8.RuneError && n == 1) || (r >= 0x80 && r < 0xa0) {
+			for j := i; j < i+n; j++ {
+				b[j] = '?'
+			}
+		}
+		i += n
+	}
+}
+
 // atou parses a decimal; negative or invalid input yields 0.
 func atou(b []byte) uint64 {
 	var n uint64
@@ -174,7 +202,9 @@ func isPID(s string) bool {
 	return true
 }
 
-// cmdlineString turns NUL-separated argv into a space-joined string.
+// cmdlineString turns NUL-separated argv into a space-joined string, with
+// terminal control characters neutralised (ui.Sanitize): argv is chosen by
+// whoever started the process.
 func cmdlineString(b []byte) string {
 	for len(b) > 0 && (b[len(b)-1] == 0 || b[len(b)-1] == '\n') {
 		b = b[:len(b)-1]
@@ -186,7 +216,7 @@ func cmdlineString(b []byte) string {
 		}
 		out[i] = c
 	}
-	return string(out)
+	return ui.Sanitize(string(out))
 }
 
 // CPUPercent converts a tick delta over elapsed seconds to percent of one

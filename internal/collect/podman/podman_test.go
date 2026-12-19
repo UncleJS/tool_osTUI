@@ -262,6 +262,30 @@ func TestCollectNotInstalled(t *testing.T) {
 	}
 }
 
+// Container names, images and commands are free text; escape sequences in
+// them must not survive parsing.
+func TestParseSanitizes(t *testing.T) {
+	esc := `\u001b]0;x\u0007\u001b[1z`
+	cs, err := ParseContainers([]byte(`[{"Id":"abc","Names":["n` + esc + `"],"Image":"img` + esc + `","Command":["sh","-c","` + esc + `"],"PodName":"p` + esc + `","State":"running"}]`))
+	if err != nil || len(cs) != 1 {
+		t.Fatalf("%v %+v", err, cs)
+	}
+	c := cs[0]
+	for _, s := range append([]string{c.Name, c.Image, c.PodName}, c.Command...) {
+		if strings.ContainsAny(s, "\x1b\x07") {
+			t.Errorf("control character in %q", s)
+		}
+	}
+	ps, _ := ParsePods([]byte(`[{"Id":"p","Name":"pod` + esc + `"}]`))
+	is, _ := ParseImages([]byte(`[{"Id":"i","Names":["x` + esc + `"]}]`))
+	d, _ := ParseInspect([]byte(`[{"Id":"abc","Name":"n","Path":"/bin/` + esc + `","Args":["` + esc + `"]}]`))
+	for _, s := range []string{ps[0].Name, is[0].Names[0], d.CommandLine()} {
+		if strings.ContainsAny(s, "\x1b\x07") {
+			t.Errorf("control character in %q", s)
+		}
+	}
+}
+
 func TestParseInspect(t *testing.T) {
 	d, err := ParseInspect([]byte(fixture(t, "inspect.json")))
 	if err != nil {

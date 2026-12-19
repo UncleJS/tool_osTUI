@@ -264,54 +264,10 @@ func clean(s string, limit int) string {
 		}
 		s = s[:limit]
 	}
-	if !needsClean(s) {
-		return s
-	}
-	s = ansi.Strip(s)
-	var b strings.Builder
-	b.Grow(len(s))
-	for _, r := range s {
-		switch {
-		case r == '\n':
-			b.WriteString(" ↵ ")
-		case r == '\t':
-			b.WriteByte(' ')
-		case r < 0x20 || r == 0x7f || (r >= 0x80 && r < 0xa0):
-		default:
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
+	return ui.CleanText(s, " ↵ ", " ")
 }
 
 // cleanMulti is clean for multi-line text: newlines are kept, tabs expand.
-func cleanMulti(s string) string {
-	if !needsClean(s) {
-		return s
-	}
-	s = ansi.Strip(s)
-	var b strings.Builder
-	for _, r := range s {
-		switch {
-		case r == '\n':
-			b.WriteByte('\n')
-		case r == '\t':
-			b.WriteString("    ")
-		case r < 0x20 || r == 0x7f || (r >= 0x80 && r < 0xa0):
-		default:
-			b.WriteRune(r)
-		}
-	}
-	return b.String()
-}
-
-func needsClean(s string) bool {
-	for i := 0; i < len(s); i++ {
-		if c := s[i]; c < 0x20 || c == 0x7f || c == 0xc2 {
-			return true
-		}
-	}
-	return false
-}
+func cleanMulti(s string) string { return ui.CleanText(s, "\n", "    ") }
 
 func oneLine(s string) string { return clean(s, 0) }
