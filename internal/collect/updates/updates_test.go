@@ -84,6 +84,108 @@ func TestParseDNFCheckUpgrade(t *testing.T) {
 	}
 }
 
+func TestParseDNFCheckUpdate(t *testing.T) {
+	items := ParseDNFCheckUpdate([]byte(fixture(t, "dnf4_check_update.txt")))
+	if len(items) != 6 {
+		t.Fatalf("got %d items: %+v", len(items), items)
+	}
+	nm, ok := find(items, "NetworkManager.x86_64")
+	if !ok || nm.To != "1:1.52.0-3.el10_1" || nm.Repo != "baseos" || nm.Source != SrcDNF {
+		t.Fatalf("NetworkManager: %+v", nm)
+	}
+	long, ok := find(items, "python3-perf-debuginfo-common-extra-long.x86_64")
+	if !ok || long.To != "6.12.0-264.30.1.el10_3" || long.Repo != "appstream" {
+		t.Fatalf("wrapped name: %+v", long)
+	}
+	if g, ok := find(items, "grub2-tools.x86_64"); !ok || g.To != "1:2.12-20.el10" || g.Repo != "baseos" {
+		t.Fatalf("obsoleting package: %+v", g)
+	}
+	// Obsoletes only (dnf exits 100), and a duplicate row from a second repo.
+	obs := "\nObsoleting Packages\nnew-tool.noarch  2.0-1.el10  appstream\n    old-tool.noarch  1.0-1.el10  @appstream\n"
+	if got := ParseDNFCheckUpdate([]byte(obs)); len(got) != 1 || got[0].Name != "new-tool.noarch" {
+		t.Fatalf("obsoletes only: %+v", got)
+	}
+	dup := "kernel.x86_64  6.12.0-1.el10  baseos\nkernel.x86_64  6.12.0-1.el10  mirror\n"
+	if got := ParseDNFCheckUpdate([]byte(dup)); len(got) != 1 {
+		t.Fatalf("duplicate: %+v", got)
+	}
+	// The dnf5 text form has an "Upgrades" header but the same rows.
+	if got := ParseDNFCheckUpdate([]byte(fixture(t, "dnf_check_upgrade.txt"))); len(got) != 12 {
+		t.Fatalf("dnf5 text: %d items", len(got))
+	}
+	if got := ParseDNFCheckUpdate(nil); len(got) != 0 {
+		t.Fatalf("empty: %+v", got)
+	}
+}
+
+func TestParseDNFUpdateinfo(t *testing.T) {
+	advs := ParseDNFUpdateinfo([]byte(fixture(t, "dnf4_updateinfo.txt")))
+	if len(advs) != 5 {
+		t.Fatalf("got %d", len(advs))
+	}
+	if a := advs[2]; a.Name != "RHSA-2026:10990" || a.Type != "security" || a.Severity != "Moderate" || a.NEVRA != "NetworkManager-1:1.52.0-3.el10_1.x86_64" {
+		t.Fatalf("%+v", a)
+	}
+	if a := advs[3]; a.Type != "bugfix" || a.Severity != "" {
+		t.Fatalf("%+v", a)
+	}
+}
+
+func TestDNF4Fallback(t *testing.T) {
+	f := execx.NewFake()
+	f.Results[cmdDNFCheck] = execx.Result{ExitCode: 2, Stderr: []byte("dnf check-update: error: unrecognized arguments: --json\n")}
+	f.Set("dnf -q check-update", fixture(t, "dnf4_check_update.txt"), 100)
+	f.Set("dnf -q updateinfo list --updates", fixture(t, "dnf4_updateinfo.txt"), 0)
+	f.Set(cmdRPM, "kernel.x86_64 6.12.0-264.28.1.el10_3\nNetworkManager.x86_64 1:1.50.0-1.el10\n", 0)
+	r, err := DNF{}.Check(context.Background(), f)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(r.Items) != 6 || r.Security != 2 || r.Note != "" {
+		t.Fatalf("items %d security %d note %q", len(r.Items), r.Security, r.Note)
+	}
+	want := map[string][3]string{
+		"kernel.x86_64":         {"6.12.0-264.28.1.el10_3", "security (Important)", "true"},
+		"NetworkManager.x86_64": {"1:1.50.0-1.el10", "security (Moderate)", "true"},
+		"tzdata.noarch":         {"", "enhancement", "false"},
+	}
+	for name, w := range want {
+		it, ok := find(r.Items, name)
+		if !ok || it.From != w[0] || it.Type != w[1] || (w[2] == "true") != it.Security {
+			t.Errorf("%s: %+v", name, it)
+		}
+	}
+
+	// updateinfo output that does not parse is flagged, not read as "no advisories".
+	f.Set("dnf -q updateinfo list --updates", "Some unexpected header line here\n", 0)
+	if r, err := (DNF{}).Check(context.Background(), f); err != nil || r.Note != "advisories unavailable" {
+		t.Fatalf("bad advisories: %+v %v", r, err)
+	}
+
+	// dnf5 without check-upgrade --json is not treated as dnf4.
+	g := execx.NewFake()
+	g.Results[cmdDNFCheck] = execx.Result{ExitCode: 2, Stderr: []byte(`Unknown argument "--json" for command "check-upgrade"`)}
+	if _, err := (DNF{}).Check(context.Background(), g); err == nil || !strings.Contains(err.Error(), "dnf check-upgrade exited 2") {
+		t.Fatalf("dnf5 error: %v", err)
+	}
+	for _, c := range g.Calls {
+		if c == "dnf -q check-update" {
+			t.Fatal("dnf5 took the dnf4 path")
+		}
+	}
+
+	// dnf4 with nothing to do: exit 0, no output.
+	f.Set("dnf -q check-update", "", 0)
+	if r, err := (DNF{}).Check(context.Background(), f); err != nil || len(r.Items) != 0 {
+		t.Fatalf("none: %+v %v", r, err)
+	}
+	// dnf4 failing for another reason is reported under its own name.
+	f.Results["dnf -q check-update"] = execx.Result{ExitCode: 1, Stderr: []byte("Error: Failed to download metadata for repo 'baseos'\n")}
+	if _, err := (DNF{}).Check(context.Background(), f); err == nil || !strings.Contains(err.Error(), "dnf check-update exited 1: Error: Failed to download metadata") {
+		t.Fatalf("error: %v", err)
+	}
+}
+
 func TestParseDNFAdvisories(t *testing.T) {
 	advs, err := ParseDNFAdvisories([]byte(fixture(t, "dnf_advisory_updates.json")))
 	if err != nil || len(advs) != 12 {

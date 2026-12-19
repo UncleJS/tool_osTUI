@@ -288,6 +288,20 @@ func TestCollect(t *testing.T) {
 	}
 }
 
+func TestNeedsRestartingDNF4Fallback(t *testing.T) {
+	sys, usr := fakeBuses()
+	col, f := newTestCollector(t, sys, usr)
+	f.Results[strings.Join(cmdNeedsRst, " ")] = execx.Result{ExitCode: 2, Stderr: []byte("dnf needs-restarting: error: unrecognized arguments: --json\n")}
+	f.Set(strings.Join(cmdNeedsRst4, " "), fixture(t, "needs_restarting.txt"), 0)
+	s, err := col.Collect(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if r := s.Reboot; !strings.HasPrefix(r.Source, "dnf needs-restarting") || strings.Contains(r.Err, "needs-restarting") {
+		t.Errorf("reboot %+v", r)
+	}
+}
+
 func TestCollectKernelMismatchAndBusDown(t *testing.T) {
 	sys, _ := fakeBuses()
 	col, f := newTestCollector(t, sys, nil)

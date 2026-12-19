@@ -167,14 +167,14 @@ type Reboot struct {
 	Checked  time.Time
 }
 
-// NeedsRestarting is the dnf5 `needs-restarting --json` verdict.
+// NeedsRestarting is the `dnf needs-restarting` verdict.
 type NeedsRestarting struct {
 	Required bool
 	Packages []string
 }
 
 // ParseNeedsRestarting parses `dnf needs-restarting --json` (dnf5) and
-// falls back to the text output. ok is false when neither form matched, so
+// falls back to the text output (dnf4 `needs-restarting -r`). ok is false when neither form matched, so
 // exit codes alone are never trusted (dnf also exits 1 on errors).
 func ParseNeedsRestarting(out string) (NeedsRestarting, bool) {
 	trim := strings.TrimSpace(out)
