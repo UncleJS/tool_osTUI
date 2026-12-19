@@ -61,7 +61,7 @@ if ((${#ctrs[@]})); then
 fi
 
 # 4. images: final, test, tidy and every labelled intermediate layer
-for img in "$IMAGE" "$TEST_IMAGE" "$TIDY_IMAGE"; do
+for img in "$IMAGE" "$TEST_IMAGE" "$TIDY_IMAGE" "$VULN_IMAGE"; do
 	podman rmi -f --ignore "$img" >/dev/null 2>&1 || true
 done
 for _ in 1 2 3; do

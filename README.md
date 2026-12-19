@@ -196,7 +196,8 @@ names are in `scripts/common.sh`.
 | `uninstall.sh` | Stops and removes the timer and service units, the binary, all containers and images labelled `io.ostui.project=ostui`, the build cache and the Go base image if nothing else uses it. Keeps state, config and the Quadlet unit unless asked. |
 | `test.sh` | Runs the gofmt check, `go vet` and `go test` in a container. Optional package patterns limit the run. Prunes superseded ostui images afterwards. |
 | `fmt.sh` | Runs `gofmt -w` in a container on the given directories and copies them back. |
-| `tidy.sh` | Runs `gofmt` and `go mod tidy` in a container and copies the results back. |
+| `tidy.sh` | Runs `gofmt` and `go mod tidy` in a container and copies the results back. `--update` first upgrades every module to its latest minor/patch release. |
+| `vulncheck.sh` | Runs `govulncheck ./...` in a container and fails if a known vulnerability is reachable. |
 
 `uninstall.sh` flags, which can be combined:
 
@@ -217,6 +218,8 @@ anything remains.
 scripts/test.sh                                   # everything
 scripts/test.sh ./internal/collect/updates/...    # one package tree
 scripts/fmt.sh internal/tabs/logs                 # format a directory
+scripts/tidy.sh --update                          # upgrade Go modules
+scripts/vulncheck.sh                              # check for known vulnerabilities
 scripts/build.sh                                  # rebuild and reinstall the binary
 ```
 

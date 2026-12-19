@@ -15,7 +15,9 @@ LABEL="io.ostui.project=ostui"
 IMAGE="localhost/ostui:latest"
 TEST_IMAGE="localhost/ostui-test:latest"
 TIDY_IMAGE="localhost/ostui-tidy:latest"
-GO_IMAGE="docker.io/library/golang:1.27.4-alpine"
+VULN_IMAGE="localhost/ostui-vulncheck:latest"
+# Keep in sync with ARG GO_IMAGE in the Containerfile.
+GO_IMAGE="docker.io/library/golang:1.27.5-alpine"
 EXTRACT_CTR="ostui-extract"
 TIDY_CTR="ostui-tidy"
 

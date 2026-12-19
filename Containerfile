@@ -3,19 +3,32 @@
 #
 # Multi-stage build for ostui. Every stage is labelled (first instruction after
 # FROM) so uninstall.sh can find the image and all intermediate layers.
-#   --target tidy     gofmt + go mod tidy (scripts/tidy.sh copies results back)
+#   --target tidy     gofmt + go mod tidy; UPDATE=1 also upgrades every module
+#                     (scripts/tidy.sh [--update] copies results back)
+#   --target vulncheck govulncheck ./... (scripts/vulncheck.sh)
 #   --target fmt      gofmt -w DIRS (scripts/fmt.sh copies them back)
 #   --target builder  vet + test (PKGS, default ./...) + build (scripts/test.sh)
 #   (default)         scratch image holding only /ostui (scripts/build.sh)
 
-ARG GO_IMAGE=docker.io/library/golang:1.27.4-alpine
+ARG GO_IMAGE=docker.io/library/golang:1.27.5-alpine
 
 FROM ${GO_IMAGE} AS tidy
 LABEL io.ostui.project=ostui
 WORKDIR /src
 ENV CGO_ENABLED=0
 COPY . .
-RUN gofmt -w . && go mod tidy
+ARG UPDATE=
+RUN if [ -n "$UPDATE" ]; then go get -u ./... && go get -u golang.org/x/text; fi && \
+    gofmt -w . && go mod tidy
+
+FROM ${GO_IMAGE} AS vulncheck
+LABEL io.ostui.project=ostui
+WORKDIR /src
+ENV CGO_ENABLED=0
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN go run golang.org/x/vuln/cmd/govulncheck@latest ./...
 
 FROM ${GO_IMAGE} AS fmt
 LABEL io.ostui.project=ostui
