@@ -1,0 +1,10 @@
+
+NetworkManager.x86_64                  1:1.52.0-3.el10_1           baseos
+kernel.x86_64                          6.12.0-264.30.1.el10_3      baseos
+kernel-core.x86_64                     6.12.0-264.30.1.el10_3      baseos
+python3-perf-debuginfo-common-extra-long.x86_64
+                                       6.12.0-264.30.1.el10_3      appstream
+tzdata.noarch                          2026f-1.el10                baseos
+Obsoleting Packages
+grub2-tools.x86_64                     1:2.12-20.el10              baseos
+    grub2-tools.x86_64                 1:2.12-18.el10              @baseos

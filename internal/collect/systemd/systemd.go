@@ -3,7 +3,7 @@
 
 // Package systemd collects failed units and timers of both the system and
 // the user manager (over D-Bus, read-only), the boot time and blame from
-// systemd-analyze, and whether a reboot is needed (dnf5 needs-restarting,
+// systemd-analyze, and whether a reboot is needed (dnf needs-restarting,
 // cross-checked against the newest installed kernel).
 package systemd
 
@@ -34,7 +34,10 @@ var (
 	cmdAnalyze  = []string{"systemd-analyze"}
 	cmdBlame    = []string{"systemd-analyze", "blame", "--no-pager"}
 	cmdNeedsRst = []string{"dnf", "-q", "--disablerepo=*", "needs-restarting", "--json"}
-	cmdKernels  = []string{"rpm", "-q", "kernel-core", "--qf", `%{VERSION}-%{RELEASE}.%{ARCH} %{INSTALLTIME}\n`}
+	// dnf4 has no --json (exit 2, "unrecognized arguments"); -r prints the
+	// same verdict as text, which ParseNeedsRestarting also reads.
+	cmdNeedsRst4 = []string{"dnf", "-q", "--disablerepo=*", "needs-restarting", "-r"}
+	cmdKernels   = []string{"rpm", "-q", "kernel-core", "--qf", `%{VERSION}-%{RELEASE}.%{ARCH} %{INSTALLTIME}\n`}
 )
 
 // Snapshot is the systemd state.
@@ -311,13 +314,16 @@ func (c *Collector) osRelease() (string, error) {
 	return strings.TrimSpace(string(b)), err
 }
 
-// reboot combines dnf5 needs-restarting (authoritative when its output
+// reboot combines dnf needs-restarting (authoritative when its output
 // parses) with a running-vs-highest kernel version comparison.
 func (c *Collector) reboot(ctx context.Context, now time.Time) Reboot {
 	r := Reboot{Checked: now}
 	var errs, sources []string
 
 	res, err := c.run(ctx, cmdNeedsRst)
+	if err == nil && res.ExitCode == 2 && strings.Contains(string(res.Stderr), "unrecognized arguments") {
+		res, err = c.run(ctx, cmdNeedsRst4)
+	}
 	switch {
 	case err != nil:
 		if !errors.Is(err, execx.ErrNotInstalled) {
