@@ -164,11 +164,12 @@ func podRows(th *ui.Theme, ps []podman.Pod, ports map[string]string, w int, now 
 		}
 		row := []string{th.S().Render(p.Name), stCell, runCell}
 		if mid {
-			age := "-"
+			age, created := "-", "-"
 			if !p.Created.IsZero() {
 				age = timefmt.Duration(max(0, now.Sub(p.Created)))
+				created = timefmt.Local(p.Created)
 			}
-			row = append(row, th.Dim(timefmt.Local(p.Created)), th.Dim(age))
+			row = append(row, th.Dim(created), th.Dim(age))
 		}
 		row = append(row, th.Dim(shortID(p.ID)))
 		if wide {

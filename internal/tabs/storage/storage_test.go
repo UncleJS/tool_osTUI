@@ -126,13 +126,13 @@ func TestScanFlow(t *testing.T) {
 	tab := NewTab(fullCtx()).(*Tab)
 	tab.home = dir
 	cmd := tab.Update(key("s"))
-	if cmd == nil || !tab.Scanning() {
+	if cmd == nil || !(tab.scan != nil) {
 		t.Fatal("scan did not start")
 	}
 	for i := 0; cmd != nil && i < 1000; i++ {
 		cmd = tab.Update(cmd())
 	}
-	if tab.Scanning() || tab.result == nil {
+	if (tab.scan != nil) || tab.result == nil {
 		t.Fatal("scan did not finish")
 	}
 	if len(tab.result.Top) != 3 || tab.result.Top[0].Name != "big" {
@@ -170,14 +170,14 @@ func TestScanCancel(t *testing.T) {
 	for i := 0; cmd != nil && i < 1000; i++ {
 		cmd = tab.Update(cmd())
 	}
-	if tab.Scanning() || tab.result == nil {
+	if (tab.scan != nil) || tab.result == nil {
 		t.Fatal("scan did not end after cancel")
 	}
 	checkSize(t, tab.View(100, 30), 100, 30)
 }
 
 func TestHeights(t *testing.T) {
-	secs := []section{{want: 3}, {want: 5, min: 1}, {want: 2, grow: true}}
+	secs := []ui.Section{{Want: 3}, {Want: 5, Min: 1}, {Want: 2, Grow: true}}
 	sum := func(hs []int) (n int) {
 		for _, h := range hs {
 			n += h
@@ -185,7 +185,7 @@ func TestHeights(t *testing.T) {
 		return n
 	}
 	for _, h := range []int{40, 19, 12, 9, 5, 2} {
-		hs := heights(secs, h)
+		hs := ui.Heights(secs, h)
 		if sum(hs) != h && h >= 3 {
 			t.Errorf("h=%d: %v sums to %d", h, hs, sum(hs))
 		}
@@ -195,7 +195,7 @@ func TestHeights(t *testing.T) {
 			}
 		}
 	}
-	if hs := heights(secs, 40); hs[2] != 40-6-8 {
+	if hs := ui.Heights(secs, 40); hs[2] != 40-6-8 {
 		t.Errorf("grow box got %v", hs)
 	}
 }

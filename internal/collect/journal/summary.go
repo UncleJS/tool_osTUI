@@ -96,12 +96,15 @@ func CountPriorities(out []byte) (errs, warns, n int) {
 // count (ties by name) and returns the first k; n is the number of lines.
 func TopIdentifiers(out []byte, k int) (top []Offender, n int) {
 	counts := map[string]int{}
-	for _, line := range strings.Split(string(out), "\n") {
+	if len(out) == 0 {
+		return nil, 0
+	}
+	for _, line := range strings.Split(strings.TrimSuffix(string(out), "\n"), "\n") {
+		n++ // every line is an entry, including empty values
 		line = strings.TrimSpace(line)
 		if line == "" {
 			continue
 		}
-		n++
 		counts[line]++
 	}
 	for name, c := range counts {

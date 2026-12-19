@@ -450,21 +450,30 @@ func (t *Tab) detailView(w, h int) string {
 	return ui.Tile(th, title, strings.Join(lines, "\n"), w, h)
 }
 
-// wrap splits s (plain or styled) into at most n lines of width w; the last
-// line is truncated.
+// wrap splits s (plain or styled) into at most n lines of display width w;
+// the last line is truncated.
 func wrap(s string, w, n int) []string {
-	plain := []rune(ansi.Strip(s))
-	if len(plain) <= w || n <= 1 {
+	plain := ansi.Strip(s)
+	if w < 1 || ansi.StringWidth(plain) <= w || n <= 1 {
 		return []string{s}
 	}
 	var out []string
-	for len(plain) > 0 && len(out) < n-1 {
-		k := min(w, len(plain))
-		out = append(out, string(plain[:k]))
-		plain = plain[k:]
+	rest := []rune(plain)
+	for len(rest) > 0 && len(out) < n-1 {
+		k, cells := 0, 0
+		for k < len(rest) {
+			rw := ansi.StringWidth(string(rest[k]))
+			if cells+rw > w && k > 0 {
+				break
+			}
+			cells += rw
+			k++
+		}
+		out = append(out, string(rest[:k]))
+		rest = rest[k:]
 	}
-	if len(plain) > 0 {
-		out = append(out, string(plain))
+	if len(rest) > 0 {
+		out = append(out, string(rest))
 	}
 	return out
 }

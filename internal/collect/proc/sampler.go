@@ -30,7 +30,15 @@ type entry struct {
 	cmd   string
 	ticks uint64
 	gen   uint64
+	cpu   float64 // last reported CPU%, kept when a sample is too soon after the last
+	uid   int     // real uid when the /proc/<pid> owner was root (see realUID)
+	uidOK bool
 }
+
+// minElapsed is the shortest interval CPU% is computed over. A sample taken
+// sooner (a manual refresh right after a poll) keeps the previous values and
+// the older tick baseline, so one tick does not read as 33%.
+const minElapsed = 500 * time.Millisecond
 
 // Sampler reads the process table and keeps the previous tick counters. It
 // is used from one goroutine at a time (the Poller never overlaps runs).
@@ -40,6 +48,8 @@ type Sampler struct {
 	PageSize   uint64               // default os.Getpagesize()
 	LookupUser func(uid int) string // default: os/user with numeric fallback
 	PrimeDelay time.Duration        // first-sample gap for CPU%, default 500ms
+
+	dirUID func(path string) (int, bool) // owner of /proc/<pid>; default stat(2), overridden in tests
 
 	have     bool
 	prevAt   time.Time
@@ -69,6 +79,9 @@ func (s *Sampler) init() {
 	}
 	if s.LookupUser == nil {
 		s.LookupUser = lookupUser
+	}
+	if s.dirUID == nil {
+		s.dirUID = statUID
 	}
 	if s.cache == nil {
 		s.cache = map[identity]*entry{}
@@ -122,6 +135,11 @@ func (s *Sampler) collect(now time.Time) (Snapshot, error) {
 	}
 	uptime := readUptime(filepath.Join(s.Root, "uptime"))
 	elapsed := now.Sub(s.prevAt).Seconds()
+	minEl := minElapsed
+	if s.PrimeDelay > 0 && s.PrimeDelay < minEl {
+		minEl = s.PrimeDelay
+	}
+	tooSoon := s.have && now.Sub(s.prevAt) < minEl
 	maxCPU := float64(s.numCPU) * 100
 	s.gen++
 
@@ -161,13 +179,31 @@ func (s *Sampler) collect(now time.Time) (Snapshot, error) {
 			}
 		}
 		uid := -1
-		var st syscall.Stat_t
-		if syscall.Stat(string(pathBuf[:dirLen]), &st) == nil {
-			uid = int(st.Uid)
+		if u, ok := s.dirUID(string(pathBuf[:dirLen])); ok {
+			uid = u
+			if uid == 0 {
+				// The kernel reports root as owner of non-dumpable
+				// processes (ssh-agent, gpg-agent); ask status instead.
+				if !e.uidOK {
+					pathBuf = append(pathBuf[:dirLen], "/status"...)
+					if u, ok := readRealUID(string(pathBuf), s.buf); ok {
+						e.uid = u
+					}
+					e.uidOK = true
+				}
+				uid = e.uid
+			}
 		}
 
 		var cpu float64
+		keepTicks := false
 		switch {
+		case tooSoon && !fresh && e.gen == s.gen-1:
+			cpu, keepTicks = e.cpu, true
+		case tooSoon && fresh:
+			// Baseline 0: the next full interval counts its whole lifetime.
+			keepTicks = true
+			e.ticks = 0
 		case !fresh && e.gen == s.gen-1:
 			cpu = CPUPercent(e.ticks, f.Ticks, elapsed, s.ClkTck)
 		case fresh && s.have:
@@ -179,7 +215,10 @@ func (s *Sampler) collect(now time.Time) (Snapshot, error) {
 			cpu = CPUPercent(0, f.Ticks, max(el, 0.1), s.ClkTck)
 		}
 		cpu = min(max(cpu, 0), maxCPU)
-		e.ticks, e.gen = f.Ticks, s.gen
+		e.cpu, e.gen = cpu, s.gen
+		if !keepTicks {
+			e.ticks = f.Ticks
+		}
 
 		rss := f.RSSPages * s.PageSize
 		p := Proc{
@@ -207,8 +246,39 @@ func (s *Sampler) collect(now time.Time) (Snapshot, error) {
 		}
 	}
 	snap.Total = len(snap.Procs)
-	s.have, s.prevAt = true, now
+	s.have = true
+	if !tooSoon {
+		s.prevAt = now
+	}
 	return snap, nil
+}
+
+func statUID(path string) (int, bool) {
+	var st syscall.Stat_t
+	if syscall.Stat(path, &st) != nil {
+		return 0, false
+	}
+	return int(st.Uid), true
+}
+
+// readRealUID returns the real uid (first field of the Uid: line) from a
+// /proc/<pid>/status file.
+func readRealUID(path string, buf []byte) (int, bool) {
+	b, err := readInto(path, buf)
+	if err != nil {
+		return 0, false
+	}
+	for _, l := range bytes.Split(b, []byte("\n")) {
+		if rest, ok := bytes.CutPrefix(l, []byte("Uid:")); ok {
+			if f := bytes.Fields(rest); len(f) > 0 {
+				if v, err := strconv.Atoi(string(f[0])); err == nil {
+					return v, true
+				}
+			}
+			return 0, false
+		}
+	}
+	return 0, false
 }
 
 func (s *Sampler) userName(uid int) string {

@@ -4,6 +4,7 @@
 package timefmt
 
 import (
+	"strings"
 	"testing"
 	"time"
 )
@@ -27,6 +28,28 @@ func TestLocalFormat(t *testing.T) {
 	in := time.Date(2026, 11, 8, 14, 5, 9, 0, time.Local)
 	if got := Local(in); got != "2026-11-08 14:05:09" {
 		t.Fatalf("Local() = %q", got)
+	}
+}
+
+func TestLocalNonUTCZone(t *testing.T) {
+	old := time.Local
+	time.Local = time.FixedZone("SAST", 2*3600)
+	t.Cleanup(func() { time.Local = old })
+	in := time.Date(2026, 11, 8, 14, 5, 9, 0, time.UTC)
+	got := Local(in)
+	if got != "2026-11-08 16:05:09" {
+		t.Fatalf("Local() = %q, want +2h", got)
+	}
+	// Late UTC evening rolls the date over in the local zone.
+	if got := Local(time.Date(2026, 11, 8, 23, 30, 0, 0, time.UTC)); got != "2026-11-09 01:30:00" {
+		t.Fatalf("Local() = %q", got)
+	}
+	// 24-hour clock: an afternoon hour must not be 12-hour formatted.
+	if got := Local(time.Date(2026, 11, 8, 13, 0, 0, 0, time.UTC)); strings.Contains(got, "AM") || strings.Contains(got, "PM") || !strings.Contains(got, "15:00:00") {
+		t.Fatalf("Local() = %q", got)
+	}
+	if strings.Contains(Local(in), "AM") || strings.Contains(Local(in), "PM") {
+		t.Fatalf("12-hour output: %q", Local(in))
 	}
 }
 

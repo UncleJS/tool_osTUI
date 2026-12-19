@@ -61,3 +61,19 @@ func TestChart(t *testing.T) {
 		t.Fatal("zero width must be empty")
 	}
 }
+
+func TestFitBlockNegativeSize(t *testing.T) {
+	for _, c := range [][2]int{{-1, 3}, {5, -2}, {-4, -4}} {
+		got := FitBlock("abc\ndef", c[0], c[1])
+		w, h := max(c[0], 0), max(c[1], 0)
+		lines := strings.Split(got, "\n")
+		if h > 0 && len(lines) != h {
+			t.Fatalf("%v: %d lines", c, len(lines))
+		}
+		for _, l := range lines {
+			if h > 0 && ansi.StringWidth(l) != w {
+				t.Fatalf("%v: width %d", c, ansi.StringWidth(l))
+			}
+		}
+	}
+}

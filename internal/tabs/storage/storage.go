@@ -59,9 +59,6 @@ func (t *Tab) Help() []core.KeyHelp {
 	}
 }
 
-// Scanning reports whether a scan is running.
-func (t *Tab) Scanning() bool { return t.scan != nil }
-
 func (t *Tab) startScan() tea.Cmd {
 	if t.homeErr != nil || t.home == "" {
 		return nil
@@ -144,13 +141,13 @@ func (t *Tab) View(w, h int) string {
 	if w < 1 || h < 1 {
 		return ""
 	}
-	left := []section{t.ioSection(), t.healthSection(), t.btrfsSection()}
-	right := []section{t.sensorsSection(), t.powerSection(), t.scanSection()}
+	left := []ui.Section{t.ioSection(), t.healthSection(), t.btrfsSection()}
+	right := []ui.Section{t.sensorsSection(), t.powerSection(), t.scanSection()}
 	if w < 70 { // one column, most useful first
-		return column(th, []section{left[0], left[1], right[2], left[2], right[0], right[1]}, -1, w, h)
+		return ui.Stack(th, []ui.Section{left[0], left[1], right[2], left[2], right[0], right[1]}, -1, w, h)
 	}
 	lw := w * 11 / 20
-	return columns(column(th, left, -1, lw, h), column(th, right, -1, w-lw, h), w, h)
+	return ui.SideBySide(ui.Stack(th, left, -1, lw, h), ui.Stack(th, right, -1, w-lw, h), w, h)
 }
 
 func (t *Tab) storage() (storage.Snapshot, bool) {
@@ -158,11 +155,11 @@ func (t *Tab) storage() (storage.Snapshot, bool) {
 	return it.Value, ok
 }
 
-func (t *Tab) ioSection() section {
+func (t *Tab) ioSection() ui.Section {
 	th := t.ctx.Theme
 	s, ok := t.storage()
 	n := len(s.Disks)
-	return section{title: "Disk I/O", want: 1 + 2*n, min: 1 + n, render: func(iw, ih int) []string {
+	return ui.Section{Title: "Disk I/O", Want: 1 + 2*n, Min: 1 + n, Render: func(iw, ih int) []string {
 		switch {
 		case !ok:
 			return []string{th.Dim("sampling…")}
@@ -203,7 +200,7 @@ func sumHist(a, b []float64) []float64 {
 	return out
 }
 
-func (t *Tab) healthSection() section {
+func (t *Tab) healthSection() ui.Section {
 	th := t.ctx.Theme
 	s, ok := t.storage()
 	hl := s.Health
@@ -211,7 +208,7 @@ func (t *Tab) healthSection() section {
 	if len(hl.Drives) > 0 {
 		want = 5*len(hl.Drives) + 1
 	}
-	return section{title: "Drive health (UDisks2)", want: want, min: max(1, len(hl.Drives)), render: func(iw, ih int) []string {
+	return ui.Section{Title: "Drive health (UDisks2)", Want: want, Min: max(1, len(hl.Drives)), Render: func(iw, ih int) []string {
 		switch {
 		case !ok || hl.At.IsZero():
 			return []string{th.Dim("reading…")}
@@ -296,14 +293,14 @@ func driveDetails(th *ui.Theme, d storage.Drive) []string {
 	return out
 }
 
-func (t *Tab) btrfsSection() section {
+func (t *Tab) btrfsSection() ui.Section {
 	th := t.ctx.Theme
 	s, ok := t.storage()
 	want := 1
 	for _, fs := range s.Btrfs {
 		want += 2 + len(fs.Allocs) + 1
 	}
-	return section{title: "Btrfs allocation", want: want, min: 1, grow: true, render: func(iw, ih int) []string {
+	return ui.Section{Title: "Btrfs allocation", Want: want, Min: 1, Grow: true, Render: func(iw, ih int) []string {
 		switch {
 		case !ok:
 			return []string{th.Dim("reading…")}
@@ -374,7 +371,7 @@ func btrfsLines(th *ui.Theme, fs storage.BtrfsFS, iw int) []string {
 	return lines
 }
 
-func (t *Tab) sensorsSection() section {
+func (t *Tab) sensorsSection() ui.Section {
 	th := t.ctx.Theme
 	it, ok := core.Get[sensors.Snapshot](t.ctx.Store, sensors.Key)
 	s := it.Value
@@ -383,7 +380,7 @@ func (t *Tab) sensorsSection() section {
 		want += len(c.Temps)
 	}
 	want += max(1, len(s.Fans))
-	return section{title: "Sensors", want: want, min: 2, render: func(iw, ih int) []string {
+	return ui.Section{Title: "Sensors", Want: want, Min: 2, Render: func(iw, ih int) []string {
 		if !ok || len(s.Chips) == 0 || ih < want {
 			return strings.Split(sensors.TileBody(t.ctx, iw, ih), "\n")
 		}
@@ -413,13 +410,13 @@ func (t *Tab) sensorsSection() section {
 	}}
 }
 
-func (t *Tab) powerSection() section {
+func (t *Tab) powerSection() ui.Section {
 	it, _ := core.Get[power.Snapshot](t.ctx.Store, power.Key)
 	want := 3
 	if len(it.Value.Batteries) > 0 {
 		want = 4
 	}
-	return section{title: "Power", want: want, min: 1, render: func(iw, ih int) []string {
+	return ui.Section{Title: "Power", Want: want, Min: 1, Render: func(iw, ih int) []string {
 		return strings.Split(power.TileBody(t.ctx, iw, ih), "\n")
 	}}
 }
@@ -431,9 +428,9 @@ func (t *Tab) homeLabel() string {
 	return "~ (" + t.home + ")"
 }
 
-func (t *Tab) scanSection() section {
+func (t *Tab) scanSection() ui.Section {
 	th := t.ctx.Theme
-	return section{title: "Biggest in " + t.homeLabel(), want: 6, min: 2, grow: true, render: func(iw, ih int) []string {
+	return ui.Section{Title: "Biggest in " + t.homeLabel(), Want: 6, Min: 2, Grow: true, Render: func(iw, ih int) []string {
 		var lines []string
 		if t.homeErr != nil {
 			return []string{th.Dim("home directory unknown: " + t.homeErr.Error())}

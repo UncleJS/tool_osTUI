@@ -258,15 +258,6 @@ func Fetch(ctx context.Context, r execx.Runner, q Query) ([]Entry, string, error
 	return entries, warn, nil
 }
 
-// Read is Fetch followed by Filter.
-func Read(ctx context.Context, r execx.Runner, q Query) ([]Entry, string, error) {
-	entries, warn, err := Fetch(ctx, r, q)
-	if err != nil {
-		return nil, warn, err
-	}
-	return q.Filter(entries), warn, nil
-}
-
 // Permission notes shown instead of failing.
 const (
 	NotePartial = "only your own messages are visible (join group 'systemd-journal', 'wheel' or 'adm' to see the system journal)"

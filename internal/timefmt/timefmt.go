@@ -16,8 +16,6 @@ import (
 const (
 	// Display is the human-facing layout (24-hour, ISO-like).
 	Display = "2006-01-02 15:04:05"
-	// DateOnly is the human-facing date layout.
-	DateOnly = "2006-01-02"
 	// Machine is the persisted/API layout (always UTC).
 	Machine = "2006-01-02T15:04:05Z"
 )

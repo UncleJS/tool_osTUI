@@ -6,6 +6,9 @@ package power
 import (
 	"context"
 	"errors"
+	"math"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -124,6 +127,37 @@ func TestTileBody(t *testing.T) {
 	core.Put(c.Store, Key, s, nil)
 	check("82%", "Discharging · 11.0 W · 4h 6m to empty", "health 92%", "312 cycles", "profile balanced")
 
+	// Unknown level: "?" and a neutral bar, never a 0% bar.
+	core.Put(c.Store, Key, Snapshot{Batteries: []Battery{{Name: "BAT0", Status: "Unknown", Capacity: -1, Health: -1, Watts: -1, Cycles: -1}}}, nil)
+	check("?")
+	if out := ansi.Strip(tile.Body(50, 4)); strings.Contains(out, "0%") {
+		t.Errorf("unknown level shown as 0%%:\n%s", out)
+	}
+
 	core.Put(c.Store, Key, Snapshot{Profile: "balanced"}, nil)
 	check("AC      not reported", "battery none", "profile balanced")
+}
+
+func TestEnergyFallsBackToCurrentTimesVoltage(t *testing.T) {
+	root := t.TempDir()
+	bat := filepath.Join(root, "BAT0")
+	if err := os.MkdirAll(bat, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for f, v := range map[string]string{
+		"type": "Battery", "status": "Discharging", "capacity": "50",
+		"energy_now": "30000000", "energy_full": "60000000", "energy_full_design": "60000000",
+		"current_now": "1000000", "voltage_now": "12000000", // 1 A × 12 V
+	} {
+		if err := os.WriteFile(filepath.Join(bat, f), []byte(v+"\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bats, _, _, err := ReadSupplies(root)
+	if err != nil || len(bats) != 1 {
+		t.Fatalf("%v %v", bats, err)
+	}
+	if b := bats[0]; b.Unit != "Wh" || math.Abs(b.Watts-12) > 1e-9 {
+		t.Fatalf("battery = %+v", b)
+	}
 }

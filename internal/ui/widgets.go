@@ -113,6 +113,7 @@ func PadLeft(s string, n int) string {
 
 // FitBlock forces a rendered block to exactly w×h (pads or crops).
 func FitBlock(s string, w, h int) string {
+	w, h = max(w, 0), max(h, 0)
 	lines := strings.Split(s, "\n")
 	if len(lines) > h {
 		lines = lines[:h]

@@ -121,6 +121,10 @@ func readBattery(dir, name string) Battery {
 		if p, ok := readNum(filepath.Join(dir, "power_now")); ok {
 			rate = math.Abs(p)
 			b.Watts = rate / 1e6
+		} else if cur, ok := readNum(filepath.Join(dir, "current_now")); ok && voltage > 0 {
+			// No power_now: µA × µV / 1e6 = µW.
+			rate = math.Abs(cur) * voltage / 1e6
+			b.Watts = rate / 1e6
 		}
 	} else if _, ok := readNum(filepath.Join(dir, "charge_now")); ok {
 		b.Unit = "Ah"
@@ -334,8 +338,17 @@ func TileBody(c *core.Ctx, w, h int) string {
 			col = th.Warn
 		}
 		label := fmt.Sprintf("%3.0f%%", pct)
+		var bar string
 		barW := max(1, w-len(label)-1)
-		lines = append(lines, BatteryBar(th, pct, barW)+" "+th.C(col).Render(label))
+		if b.Capacity < 0 { // level unknown: neutral bar, not a red 0%
+			label = "  ?"
+			barW = max(1, w-len(label)-1)
+			bar = th.C(th.Border).Render(strings.Repeat("░", barW))
+			col = th.Border
+		} else {
+			bar = BatteryBar(th, pct, barW)
+		}
+		lines = append(lines, bar+" "+th.C(col).Render(label))
 		state := b.Status
 		if b.Watts >= 0 {
 			state += fmt.Sprintf(" · %.1f W", b.Watts)

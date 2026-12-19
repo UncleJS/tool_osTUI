@@ -31,18 +31,22 @@ type Snapshot struct {
 // goroutine at a time (the Poller never overlaps collections).
 type Sampler struct {
 	prevTotal gcpu.TimesStat
-	prevCores []gcpu.TimesStat
+	prevCores map[string]gcpu.TimesStat // keyed by TimesStat.CPU ("cpu0"…)
 	have      bool
 	hist      []float64
 	model     string
+	modelDone bool // /proc/cpuinfo was read once; do not retry every tick
 }
 
 // Sample reads counters and returns utilisation since the previous call.
 // The first call takes two readings 250ms apart.
 func (s *Sampler) Sample(ctx context.Context) (Snapshot, error) {
-	if s.model == "" {
-		if info, err := gcpu.InfoWithContext(ctx); err == nil && len(info) > 0 {
-			s.model = info[0].ModelName
+	if s.model == "" && !s.modelDone {
+		if info, err := gcpu.InfoWithContext(ctx); err == nil {
+			s.modelDone = true
+			if len(info) > 0 {
+				s.model = info[0].ModelName
+			}
 		}
 	}
 	if !s.have {
@@ -79,19 +83,29 @@ func (s *Sampler) read(ctx context.Context, out *Snapshot) error {
 	}
 	if out != nil && s.have && len(tot) > 0 {
 		out.Total = Busy(s.prevTotal, tot[0])
-		out.PerCore = make([]float64, len(cores))
-		for i := range cores {
-			if i < len(s.prevCores) {
-				out.PerCore[i] = Busy(s.prevCores[i], cores[i])
-			}
-		}
+		out.PerCore = perCore(s.prevCores, cores)
 	}
 	if len(tot) > 0 {
 		s.prevTotal = tot[0]
 	}
-	s.prevCores = cores
+	s.prevCores = make(map[string]gcpu.TimesStat, len(cores))
+	for _, c := range cores {
+		s.prevCores[c.CPU] = c
+	}
 	s.have = true
 	return nil
+}
+
+// perCore matches cores to the previous readings by CPU name (not slice
+// position, which shifts when CPUs go offline or come online).
+func perCore(prev map[string]gcpu.TimesStat, cores []gcpu.TimesStat) []float64 {
+	out := make([]float64, len(cores))
+	for i, c := range cores {
+		if p, ok := prev[c.CPU]; ok {
+			out[i] = Busy(p, c)
+		}
+	}
+	return out
 }
 
 // Busy returns utilisation (0-100) between two counter readings.

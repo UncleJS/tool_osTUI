@@ -50,7 +50,7 @@ func NewTab(c *core.Ctx) core.Tab {
 		{Title: "CLASS", Width: 10}, {Title: "SOURCE", Width: 14}, {Title: "TARGET", Width: 0}}
 	t.tables[secFailed].Cols = []ui.Column{{Title: "TIME", Width: 19}, {Title: "SERVICE", Width: 14}, {Title: "USER", Width: 12}, {Title: "FROM", Width: 0}}
 	t.tables[secZones].Cols = []ui.Column{{Title: "ZONE", Width: 20}, {Title: "BOUND TO", Width: 0}, {Title: "SERVICES / PORTS", Width: 0}, {Title: "TARGET", Width: 8}}
-	t.tables[secLogins].Cols = []ui.Column{{Title: "TIME", Width: 19}, {Title: "USER", Width: 10}, {Title: "TTY", Width: 12}, {Title: "FROM", Width: 0}, {Title: "UNTIL", Width: 16}}
+	t.tables[secLogins].Cols = []ui.Column{{Title: "TIME", Width: 19}, {Title: "USER", Width: 10}, {Title: "TTY", Width: 12}, {Title: "FROM", Width: 0}, {Title: "UNTIL", Width: 19}}
 	return t
 }
 
@@ -118,7 +118,7 @@ func (t *Tab) View(w, h int) string {
 	switch {
 	case t.detail && ok:
 		title, lines := t.detailView(s, w-4)
-		body = box(th, title+"  (esc closes)", lines, w, bh, true)
+		body = ui.Box(th, title+"  (esc closes)", lines, w, bh, true)
 	case w >= 160:
 		lw := w * 11 / 20
 		lf, rf := -1, -1
@@ -127,10 +127,10 @@ func (t *Tab) View(w, h int) string {
 		} else {
 			rf = t.focus - secZones
 		}
-		body = columns(column(th, []section{t.avcSection(s, ok), t.failedSection(s, ok)}, lf, lw, bh),
-			column(th, []section{t.zonesSection(s, ok), t.loginsSection(s, ok)}, rf, w-lw, bh), w, bh)
+		body = ui.SideBySide(ui.Stack(th, []ui.Section{t.avcSection(s, ok), t.failedSection(s, ok)}, lf, lw, bh),
+			ui.Stack(th, []ui.Section{t.zonesSection(s, ok), t.loginsSection(s, ok)}, rf, w-lw, bh), w, bh)
 	default:
-		body = column(th, []section{t.avcSection(s, ok), t.failedSection(s, ok), t.zonesSection(s, ok), t.loginsSection(s, ok)}, t.focus, w, bh)
+		body = ui.Stack(th, []ui.Section{t.avcSection(s, ok), t.failedSection(s, ok), t.zonesSection(s, ok), t.loginsSection(s, ok)}, t.focus, w, bh)
 	}
 	return ui.FitBlock(top+"\n"+body, w, h)
 }
@@ -225,7 +225,7 @@ func (t *Tab) fillTables(s security.Snapshot) {
 		case l.Active():
 			until = th.C(th.Ok).Render("still logged in")
 		case !l.End.IsZero():
-			until = l.End.Local().Format("15:04:05")
+			until = timefmt.Local(l.End)
 			if l.Duration != "" {
 				until += " (" + l.Duration + ")"
 			}
@@ -237,9 +237,9 @@ func (t *Tab) fillTables(s security.Snapshot) {
 	t.tables[secLogins].SetRows(rows)
 }
 
-func (t *Tab) tableSection(id int, title string, errText string, empty string, n int, ok bool) section {
+func (t *Tab) tableSection(id int, title string, errText string, empty string, n int, ok bool) ui.Section {
 	th := t.ctx.Theme
-	return section{title: title, want: max(2, n+1), min: 2, grow: id == secAVC || id == secLogins, render: func(iw, ih int) []string {
+	return ui.Section{Title: title, Want: max(2, n+1), Min: 2, Grow: id == secAVC || id == secLogins, Render: func(iw, ih int) []string {
 		switch {
 		case !ok:
 			return []string{th.Dim("checking…")}
@@ -259,7 +259,7 @@ func (t *Tab) tableSection(id int, title string, errText string, empty string, n
 
 func keyHint(k string) string { return "[" + k + "] " }
 
-func (t *Tab) avcSection(s security.Snapshot, ok bool) section {
+func (t *Tab) avcSection(s security.Snapshot, ok bool) ui.Section {
 	title := keyHint("a") + "SELinux denials (24h)"
 	if ok && s.AVCErr == "" {
 		title += fmt.Sprintf(": %d", s.AVCCount)
@@ -274,7 +274,7 @@ func (t *Tab) avcSection(s security.Snapshot, ok bool) section {
 	return t.tableSection(secAVC, title, s.AVCErr, empty, len(s.AVCs), ok)
 }
 
-func (t *Tab) failedSection(s security.Snapshot, ok bool) section {
+func (t *Tab) failedSection(s security.Snapshot, ok bool) ui.Section {
 	title := keyHint("f") + "Failed logins (24h)"
 	if ok && s.FailedErr == "" {
 		title += fmt.Sprintf(": %d", s.FailedCount)
@@ -282,7 +282,7 @@ func (t *Tab) failedSection(s security.Snapshot, ok bool) section {
 	return t.tableSection(secFailed, title, s.FailedErr, "no failed logins in the last 24 hours", len(s.Failed), ok)
 }
 
-func (t *Tab) zonesSection(s security.Snapshot, ok bool) section {
+func (t *Tab) zonesSection(s security.Snapshot, ok bool) ui.Section {
 	title := keyHint("z") + "Firewall zones"
 	if ok && s.Firewall.Version != "" {
 		title += " (firewalld " + s.Firewall.Version + ")"
@@ -290,7 +290,7 @@ func (t *Tab) zonesSection(s security.Snapshot, ok bool) section {
 	return t.tableSection(secZones, title, s.Firewall.Err, "no active zones", len(s.Firewall.Zones), ok)
 }
 
-func (t *Tab) loginsSection(s security.Snapshot, ok bool) section {
+func (t *Tab) loginsSection(s security.Snapshot, ok bool) ui.Section {
 	return t.tableSection(secLogins, keyHint("w")+"Last logins", s.LoginsErr, "no login history", len(s.Logins), ok)
 }
 

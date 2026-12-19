@@ -172,30 +172,30 @@ const hint = "Hint: You are currently not seeing messages from other users and t
 	"      Users in groups 'adm', 'systemd-journal', 'wheel' can see all messages.\n" +
 	"      Pass -q to turn off this notice.\n"
 
-func TestReadAndPermissions(t *testing.T) {
+func TestFetchAndPermissions(t *testing.T) {
 	q := Query{Levels: UpTo(3), Since: Last24h}
 	cmd := "journalctl " + strings.Join(q.Args(), " ")
 	f := execx.NewFake()
 	f.Results[cmd] = execx.Result{Stdout: fixture(t, "entries.json"), Stderr: []byte(hint)}
-	got, warn, err := Read(context.Background(), f, q)
+	got, warn, err := Fetch(context.Background(), f, q)
 	if err != nil || warn != NotePartial {
 		t.Fatalf("err %v warn %q", err, warn)
 	}
-	if len(got) != 2 { // err + crit; the fake ignores -p, Filter applies it
-		t.Fatalf("got %d", len(got))
+	if n := len(q.Filter(got)); n != 2 { // err + crit; the fake ignores -p, Filter applies it
+		t.Fatalf("got %d", n)
 	}
 
 	f.Results[cmd] = execx.Result{Stderr: []byte("No journal files were opened due to insufficient permissions.\n"), ExitCode: 1}
-	got, warn, err = Read(context.Background(), f, q)
+	got, warn, err = Fetch(context.Background(), f, q)
 	if err != nil || warn != NoteDenied || len(got) != 0 {
 		t.Fatalf("denied: %v %q %d", err, warn, len(got))
 	}
 
 	f.Results[cmd] = execx.Result{Stderr: []byte("Failed to parse timestamp: bogus\n"), ExitCode: 1}
-	if _, _, err = Read(context.Background(), f, q); err == nil || !strings.Contains(err.Error(), "bogus") {
+	if _, _, err = Fetch(context.Background(), f, q); err == nil || !strings.Contains(err.Error(), "bogus") {
 		t.Fatalf("want exit error, got %v", err)
 	}
-	if _, _, err = Read(context.Background(), execx.NewFake(), q); !errors.Is(err, execx.ErrNotInstalled) {
+	if _, _, err = Fetch(context.Background(), execx.NewFake(), q); !errors.Is(err, execx.ErrNotInstalled) {
 		t.Fatalf("want not installed, got %v", err)
 	}
 }
@@ -282,5 +282,12 @@ func TestSummaryModule(t *testing.T) {
 	it, ok := core.Get[Summary](c.Store, SummaryKey)
 	if !ok || it.Err != nil || it.Value.Errors != 74 {
 		t.Fatalf("store: %+v %v", it, ok)
+	}
+}
+
+func TestTopIdentifiersCountsEmptyLines(t *testing.T) {
+	top, n := TopIdentifiers([]byte("sshd\n\nsshd\n\n\n"), 3)
+	if n != 5 || len(top) != 1 || top[0].Count != 2 {
+		t.Fatalf("n=%d top=%+v", n, top)
 	}
 }
