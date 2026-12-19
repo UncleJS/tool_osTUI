@@ -100,3 +100,26 @@ func TestTableNeutralisesEscapes(t *testing.T) {
 		}
 	}
 }
+
+func TestSanitizeAfterNonASCII(t *testing.T) {
+	for _, in := range []string{
+		"é\x1b]0;x\a",
+		"ü\x1b]52;c;cm0K\a",
+		"é\x1b[3z",
+		"ü\u009b31m",
+		"✓\x07",
+	} {
+		for name, out := range map[string]string{
+			"Sanitize":       Sanitize(in),
+			"CleanText":      CleanText(in, " ", " "),
+			"sanitizeStyled": sanitizeStyled(in),
+		} {
+			if strings.ContainsAny(out, "\x1b\a\u009b") {
+				t.Errorf("%s(%q) = %q, still has a control", name, in, out)
+			}
+		}
+	}
+	if got := Sanitize("héllo £ wörld ✓"); got != "héllo £ wörld ✓" {
+		t.Errorf("clean non-ASCII changed: %q", got)
+	}
+}

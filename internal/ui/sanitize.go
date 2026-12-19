@@ -21,18 +21,24 @@ func isControl(r rune) bool {
 	return r < 0x20 || r == 0x7f || (r >= 0x80 && r < 0xa0)
 }
 
-// needsSanitize is a fast check: any byte that may start a control
-// character (C0, DEL, or 0xC2 – the lead byte of UTF-8 C1 controls) or
-// invalid UTF-8.
+// needsSanitize is a fast check: does s hold a control character (C0, DEL,
+// C1) or invalid UTF-8 anywhere? Multi-byte runes are decoded so a control
+// after non-ASCII text is still found.
 func needsSanitize(s string) bool {
-	for i := 0; i < len(s); i++ {
+	for i := 0; i < len(s); {
 		c := s[i]
-		if c < 0x20 || c == 0x7f || c == 0xc2 {
+		if c < 0x80 {
+			if c < 0x20 || c == 0x7f {
+				return true
+			}
+			i++
+			continue
+		}
+		r, n := utf8.DecodeRuneInString(s[i:])
+		if (r == utf8.RuneError && n == 1) || isControl(r) {
 			return true
 		}
-		if c >= 0x80 {
-			return !utf8.ValidString(s[i:])
-		}
+		i += n
 	}
 	return false
 }

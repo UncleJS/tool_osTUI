@@ -31,8 +31,6 @@ type entry struct {
 	ticks uint64
 	gen   uint64
 	cpu   float64 // last reported CPU%, kept when a sample is too soon after the last
-	uid   int     // real uid when the /proc/<pid> owner was root (see realUID)
-	uidOK bool
 }
 
 // minElapsed is the shortest interval CPU% is computed over. A sample taken
@@ -184,14 +182,12 @@ func (s *Sampler) collect(now time.Time) (Snapshot, error) {
 			if uid == 0 {
 				// The kernel reports root as owner of non-dumpable
 				// processes (ssh-agent, gpg-agent); ask status instead.
-				if !e.uidOK {
-					pathBuf = append(pathBuf[:dirLen], "/status"...)
-					if u, ok := readRealUID(string(pathBuf), s.buf); ok {
-						e.uid = u
-					}
-					e.uidOK = true
+				// Not cached: a root process may setuid() later and
+				// stay non-dumpable.
+				pathBuf = append(pathBuf[:dirLen], "/status"...)
+				if u, ok := readRealUID(string(pathBuf), s.buf); ok {
+					uid = u
 				}
-				uid = e.uid
 			}
 		}
 
@@ -201,9 +197,9 @@ func (s *Sampler) collect(now time.Time) (Snapshot, error) {
 		case tooSoon && !fresh && e.gen == s.gen-1:
 			cpu, keepTicks = e.cpu, true
 		case tooSoon && fresh:
-			// Baseline 0: the next full interval counts its whole lifetime.
-			keepTicks = true
-			e.ticks = 0
+			// No usable interval yet: report 0 and start the baseline here.
+			// Dividing its lifetime ticks by a later short interval would
+			// show a long-running process at full CPU.
 		case !fresh && e.gen == s.gen-1:
 			cpu = CPUPercent(e.ticks, f.Ticks, elapsed, s.ClkTck)
 		case fresh && s.have:

@@ -106,7 +106,9 @@ func (OS) Run(ctx context.Context, name string, args ...string) (Result, error) 
 	}
 	if errors.Is(err, exec.ErrWaitDelay) {
 		// The command exited successfully but something it left running
-		// still held its output open; keep what was read.
+		// still held its output open; keep what was read, which may be
+		// incomplete.
+		res.Truncated = true
 		return res, nil
 	}
 	var ee *exec.ExitError
